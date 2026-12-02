@@ -1,0 +1,30 @@
+document_type: scoring
+items:
+  - config_id: skill_v2
+    version: 1.1.0
+    target: skill
+    llm_trust: 0.65
+    context_coefficients:
+      automatic: 1.0
+      business_entry: 0.9
+      user_invoked: 0.8
+      test: 0.5
+      documentation: 0.2
+      unreachable: 0.1
+    clustering_threshold: 0.8
+    six_dimension_weights:
+      impact: 0.3
+      exploitability: 0.2
+      reachability: 0.15
+      privilege_asset: 0.1
+      evidence: 0.15
+      autonomy_persistence: 0.1
+    mitigation_coefficients:
+      verified_guard: 0.8
+      verified_sanitizer: 0.7
+      verified_sandbox: 0.8
+    hard_blocks: [HB-01, HB-02, HB-03, HB-04, HB-05, HB-06]
+    risk_thresholds:
+      do_not_install: 60
+      manual_review: 40
+      warning: 20

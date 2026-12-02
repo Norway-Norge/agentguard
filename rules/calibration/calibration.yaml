@@ -1,0 +1,49 @@
+document_type: calibration
+
+v11: &v11
+  rule_version: 1.1.0
+  source: labeled_data
+  dataset_version: 1.1.0
+  true_negative: 20
+  false_negative: 0
+  temporary: false
+
+c90: &c90
+  <<: *v11
+  true_positive: 9
+  false_positive: 1
+
+c95: &c95
+  <<: *v11
+  true_positive: 19
+  false_positive: 1
+
+c99: &c99
+  <<: *v11
+  true_positive: 99
+  false_positive: 1
+
+items:
+  - {<<: *c90, rule_id: S-REGEX-GENERIC-001}
+  - {<<: *c95, rule_id: S-AST-GENERIC-001}
+  - {<<: *c90, rule_id: S-YARA-GENERIC-001}
+  - {<<: *c90, rule_id: S-DEPENDENCY-GENERIC-001}
+  - {<<: *c95, rule_id: S-TAINT-TRANSFORM-001}
+  - {<<: *c95, rule_id: S-TAINT-SANITIZER-001}
+  - {<<: *c95, rule_id: S-TAINT-SOURCE-001}
+  - {<<: *c95, rule_id: S-TAINT-SINK-001}
+  - {<<: *c95, rule_id: S-TAINT-GUARD-001}
+  - {<<: *c95, rule_id: S-TAINT-DECLASSIFIER-001}
+  - {<<: *c95, rule_id: S-TAINT-SUMMARY-001}
+  - {<<: *c90, rule_id: M-REGEX-GENERIC-001}
+  - {<<: *c95, rule_id: M-AST-GENERIC-001}
+  - {<<: *c90, rule_id: M-YARA-GENERIC-001}
+  - {<<: *c90, rule_id: M-PROTOCOL-GENERIC-001}
+  - {<<: *c99, rule_id: M-DYNAMIC-GENERIC-001}
+  - {<<: *c95, rule_id: M-TAINT-SOURCE-001}
+  - {<<: *c95, rule_id: M-TAINT-SINK-001}
+  - {<<: *c95, rule_id: M-TAINT-SUMMARY-001}
+  - {<<: *c95, rule_id: M-TAINT-GUARD-001}
+  - {<<: *c95, rule_id: M-TAINT-DECLASSIFIER-001}
+  - {<<: *c95, rule_id: M-TAINT-TRANSFORM-001}
+  - {<<: *c95, rule_id: M-TAINT-SANITIZER-001}

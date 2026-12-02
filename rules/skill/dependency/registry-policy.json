@@ -1,0 +1,42 @@
+{
+  "policy_version": "skill-supply-chain-1.0.0",
+  "official_registry_hosts": {
+    "npm": [
+      "registry.npmjs.org"
+    ],
+    "python": [
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  },
+  "package_manager_config_names": [
+    ".npmrc",
+    ".yarnrc",
+    "pip.conf",
+    "pip.ini"
+  ],
+  "recognized_zip_suffixes": [
+    ".zip",
+    ".docx",
+    ".xlsx",
+    ".pptx",
+    ".jar",
+    ".whl",
+    ".apk",
+    ".epub"
+  ],
+  "executable_archive_member_suffixes": [
+    ".sh",
+    ".bash",
+    ".ps1",
+    ".bat",
+    ".cmd",
+    ".exe",
+    ".dll",
+    ".py",
+    ".js"
+  ],
+  "max_archive_members": 1024,
+  "max_archive_member_scan_bytes": 262144,
+  "max_manifest_artifact_bytes": 2097152
+}

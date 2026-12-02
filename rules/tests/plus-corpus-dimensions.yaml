@@ -1,0 +1,20 @@
+schema_version: 1.2.0
+registry_scope: plans_v2_plus
+dimensions:
+  semantic_operation: [data_access, data_egress, local_disclosure, execution]
+  entity_classification: [restricted, confidential, internal, unknown]
+  relation_topology: [complete, missing_node, missing_edge, conflicting_sink, branching]
+  context: [executable, prohibited, defensive, quoted, descriptive, ambiguous]
+  language_pack: [declared_single, declared_mixed, unsupported]
+  document_structure: [paragraph, list, heading_scope, quote, code_fence, front_matter]
+  code_semantics: [reachable, unreachable, unknown_condition, truncated, summarized_call]
+  llm_review: [disabled, not_configured, completed, partial, failed]
+  llm_advice: [disabled, not_configured, completed, failed]
+metamorphic_relations:
+  - name: identity_independence
+    mutate: [file_name, relative_path, formatting, same_class_entity]
+    expectation: INVARIANT
+  - name: semantic_change
+    mutate: [negation_scope, relation_edge, sink_trust, control_flow_reachability]
+    expectation: MUST_CHANGE
+prohibited_features: [absolute_path, content_hash, fixture_id, case_id, defect_id, corpus_group]

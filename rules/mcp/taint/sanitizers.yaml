@@ -1,0 +1,45 @@
+document_type: rules
+items:
+  - rule_id: M-TAINT-SANITIZER-001
+    name: MCP sink-specific sanitizer
+    engine: taint
+    targets: [mcp_source, mcp_remote]
+    kind: sanitizer
+    category: taint_sanitizer
+    root_cause: verified_sink_specific_cleaning
+    severity: high
+    c_i: 0.95
+    languages: [python, typescript]
+    sources: [tainted_value]
+    sinks: [mcp_tool_or_external_effect]
+    constraints: [sanitizer_dominates_sink]
+    exclusions: [partial_label_or_wrong_sink_cleaning]
+    remediation: [prove_complete_sink_specific_cleaning]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: SANITIZER-VALID, kind: treatment_valid}
+      - {test_id: TREATMENT-MISSING-PRECONDITION, kind: treatment_missing_precondition}
+      - {test_id: TREATMENT-WRONG-SINK, kind: treatment_wrong_sink}
+      - {test_id: TREATMENT-BYPASS, kind: treatment_bypass}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+    treatment:
+      kind: sanitizer
+      input_labels: [untrusted_text]
+      source_trust: [untrusted]
+      applicable_sinks: [mcp_tool_or_external_effect]
+      preconditions: [sanitizer_dominates_sink]
+      output_state: SANITIZED
+      output_labels: [untrusted_text]
+      confidence_delta: -0.5
+      proof_requirements: [complete_control_flow_and_bypass_tests]
+      control_flow_requirements: [dominates_actual_sink]
+      failure_state: TAINTED
+      unknown_state: UNKNOWN
+      frameworks: [mcp]
+      framework_versions: ["1.x"]
+      known_bypasses: [unicode_and_nested_encoding]

@@ -1,0 +1,11 @@
+document_type: taint_risk_matrix
+items:
+  - matrix_id: skill_taint_v1
+    version: 1.1.0
+    target: skill
+    label_sink_risk:
+      credential->external_transfer: 5
+      untrusted_text->agent_execution: 5
+      business_data->external_transfer: 4
+      path->file_write: 4
+    default_risk: 3

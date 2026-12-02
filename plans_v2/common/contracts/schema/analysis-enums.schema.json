@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentshield.agentguard.invalid/schemas/plans-v2/analysis-enums-1.2.0.json",
+  "$defs": {
+    "PathKind": {"enum": ["CODE_DATA_FLOW", "INSTRUCTION_INTENT", "HYBRID_ATTACK_PATH"]},
+    "ProofLevel": {"enum": ["PROVEN", "CORROBORATED", "INFERRED", "POTENTIAL"]},
+    "AnalysisStatus": {"enum": ["COMPLETE", "PARTIAL", "TRUNCATED", "FAILED"]},
+    "CapabilityStatus": {"enum": ["SUPPORTED", "UNSUPPORTED", "DEGRADED", "UNAVAILABLE"]},
+    "PathReachability": {"enum": ["REACHABLE", "UNREACHABLE", "UNKNOWN"]},
+    "ExecutionProof": {"enum": ["STATIC_REACHABLE", "STATIC_UNREACHABLE", "STATIC_UNKNOWN", "DYNAMIC_CONFIRMED", "NOT_APPLICABLE"]},
+    "IntentDisposition": {"enum": ["CONFIRMED_RISK", "SUSPICIOUS", "UNKNOWN", "NO_RELEVANT_RISK_DETECTED"]}
+  }
+}

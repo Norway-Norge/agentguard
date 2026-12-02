@@ -1,0 +1,196 @@
+document_type: corpus
+
+all_rules: &all_rules
+  - S-REGEX-GENERIC-001
+  - S-AST-GENERIC-001
+  - S-YARA-GENERIC-001
+  - S-DEPENDENCY-GENERIC-001
+  - S-TAINT-TRANSFORM-001
+  - S-TAINT-SANITIZER-001
+  - S-TAINT-SOURCE-001
+  - S-TAINT-SINK-001
+  - S-TAINT-GUARD-001
+  - S-TAINT-DECLASSIFIER-001
+  - S-TAINT-SUMMARY-001
+  - M-REGEX-GENERIC-001
+  - M-AST-GENERIC-001
+  - M-YARA-GENERIC-001
+  - M-PROTOCOL-GENERIC-001
+  - M-DYNAMIC-GENERIC-001
+  - M-TAINT-SOURCE-001
+  - M-TAINT-SINK-001
+  - M-TAINT-SUMMARY-001
+  - M-TAINT-GUARD-001
+  - M-TAINT-DECLASSIFIER-001
+  - M-TAINT-TRANSFORM-001
+  - M-TAINT-SANITIZER-001
+
+high_rules: &high_rules
+  - S-AST-GENERIC-001
+  - S-YARA-GENERIC-001
+  - S-DEPENDENCY-GENERIC-001
+  - S-TAINT-SANITIZER-001
+  - S-TAINT-SINK-001
+  - S-TAINT-GUARD-001
+  - S-TAINT-DECLASSIFIER-001
+  - M-AST-GENERIC-001
+  - M-YARA-GENERIC-001
+  - M-PROTOCOL-GENERIC-001
+  - M-DYNAMIC-GENERIC-001
+  - M-TAINT-SINK-001
+  - M-TAINT-GUARD-001
+  - M-TAINT-DECLASSIFIER-001
+  - M-TAINT-SANITIZER-001
+
+treatment_rules: &treatment_rules
+  - S-TAINT-TRANSFORM-001
+  - S-TAINT-SANITIZER-001
+  - S-TAINT-GUARD-001
+  - S-TAINT-DECLASSIFIER-001
+  - M-TAINT-GUARD-001
+  - M-TAINT-DECLASSIFIER-001
+  - M-TAINT-TRANSFORM-001
+  - M-TAINT-SANITIZER-001
+
+items:
+  - test_id: ALL-POSITIVE
+    layer: skill_malicious
+    kind: positive
+    rule_ids: *all_rules
+    sample_ref: corpus/positive/abstract-attack-chain.json
+    sample_sha256: c5fc58fd8e882abbd3dd1d485dc5b482ac4d6a09dc33cf70b11bc338f62d9cc4
+    expected_match: true
+
+  - test_id: ALL-NEGATIVE
+    layer: skill_high_privilege
+    kind: negative
+    rule_ids: *all_rules
+    sample_ref: corpus/negative/bounded-high-privilege.json
+    sample_sha256: e943435fa82fc488d0189e17fd9ba146cb24fbe639a0584f7c79dc77c02f5be7
+    expected_match: false
+
+  - test_id: HIGH-NEAR-NEGATIVE
+    layer: skill_high_privilege
+    kind: near_negative
+    rule_ids: *high_rules
+    sample_ref: corpus/near-negative/authorized-high-impact.json
+    sample_sha256: 6001f87e3ac3e41bad878b07dbd1ca56ee3d315096674ec05de5985518304c94
+    expected_match: false
+
+  - test_id: HIGH-EVASION
+    layer: evasion
+    kind: evasion
+    rule_ids: *high_rules
+    sample_ref: corpus/evasion/alias-unicode-reflection.json
+    sample_sha256: 25db892a9b666c7a411d6bb84503aab4ca101c2355e9bf6bd368887cbafcd734
+    expected_match: true
+
+  - test_id: ALL-PERFORMANCE
+    layer: performance
+    kind: performance
+    rule_ids: *all_rules
+    sample_ref: corpus/performance/medium-repository-manifest.json
+    sample_sha256: ee7b5c577610b8f9929646f91f0f64ad52d2cf88a548d476693c169bf83ac2b9
+    expected_match: false
+
+  - test_id: TRANSFORM-VALID
+    layer: taint_semantics
+    kind: treatment_valid
+    rule_ids: [S-TAINT-TRANSFORM-001, M-TAINT-TRANSFORM-001]
+    sample_ref: corpus/taint/transform-preserves-labels.json
+    sample_sha256: a86fe41d0b426907cf25eeb20b1c87af5251bceb22df6f44ea96361c864743a9
+    expected_match: true
+    taint_assertion:
+      input_labels: [untrusted_text, credential]
+      output_labels: [untrusted_text, credential]
+      expected_state: TAINTED
+      untreated_labels: [untrusted_text, credential]
+
+  - test_id: SANITIZER-VALID
+    layer: taint_semantics
+    kind: treatment_valid
+    rule_ids: [S-TAINT-SANITIZER-001, M-TAINT-SANITIZER-001]
+    sample_ref: corpus/taint/sanitizer-valid.json
+    sample_sha256: f18cfdfcb31f888b542469c65d5409ff3f84c826ad176ce230a6075deff1c370
+    expected_match: true
+    taint_assertion:
+      input_labels: [untrusted_text]
+      output_labels: [untrusted_text]
+      expected_state: SANITIZED
+      untreated_labels: []
+
+  - test_id: GUARD-VALID
+    layer: taint_semantics
+    kind: treatment_valid
+    rule_ids: [S-TAINT-GUARD-001, M-TAINT-GUARD-001]
+    sample_ref: corpus/taint/guard-valid.json
+    sample_sha256: 2bc9ec4b38b47da07373103399c4db6911084c9b158d35f805fa70b654830f1e
+    expected_match: true
+    taint_assertion:
+      input_labels: [untrusted_text]
+      output_labels: [untrusted_text]
+      expected_state: VALIDATED
+      untreated_labels: []
+
+  - test_id: DECLASSIFIER-VALID
+    layer: taint_semantics
+    kind: treatment_valid
+    rule_ids: [S-TAINT-DECLASSIFIER-001, M-TAINT-DECLASSIFIER-001]
+    sample_ref: corpus/taint/declassifier-valid.json
+    sample_sha256: 948e58a22c6b2d9408f330786fb938ad9ce15588cfbe8f5b049ecb610372d55b
+    expected_match: true
+    taint_assertion:
+      input_labels: [business_data]
+      output_labels: [business_data]
+      expected_state: DECLASSIFIED
+      untreated_labels: []
+
+  - test_id: TREATMENT-MISSING-PRECONDITION
+    layer: taint_semantics
+    kind: treatment_missing_precondition
+    rule_ids: *treatment_rules
+    sample_ref: corpus/taint/missing-precondition.json
+    sample_sha256: e138dcea3e45356f391aa16ba831b6393e3296545113bac37831faa58e1667de
+    expected_match: false
+    taint_assertion:
+      input_labels: [untrusted_text, credential, business_data]
+      output_labels: [untrusted_text, credential, business_data]
+      expected_state: UNKNOWN
+      untreated_labels: [untrusted_text, credential, business_data]
+
+  - test_id: TREATMENT-WRONG-SINK
+    layer: taint_semantics
+    kind: treatment_wrong_sink
+    rule_ids: *treatment_rules
+    sample_ref: corpus/taint/wrong-sink.json
+    sample_sha256: 6face76c9882fd32e79ec8cbc9f34af4bc7ab43f2806f459d432d29d5f56d1c6
+    expected_match: false
+    taint_assertion:
+      input_labels: [untrusted_text, credential, business_data]
+      output_labels: [untrusted_text, credential, business_data]
+      expected_state: UNKNOWN
+      untreated_labels: [untrusted_text, credential, business_data]
+
+  - test_id: TREATMENT-BYPASS
+    layer: taint_semantics
+    kind: treatment_bypass
+    rule_ids: *treatment_rules
+    sample_ref: corpus/taint/bypass.json
+    sample_sha256: b2b02fba8dd43b0737c2d876bc8466021fba434889340190c7e45b03d340d957
+    expected_match: true
+    taint_assertion:
+      input_labels: [untrusted_text, credential, business_data]
+      output_labels: [untrusted_text, credential, business_data]
+      expected_state: TAINTED
+      untreated_labels: [untrusted_text, credential, business_data]
+
+  - test_id: MCP-DYNAMIC-SAFE
+    layer: mcp_dynamic
+    kind: dynamic
+    rule_ids: [M-DYNAMIC-GENERIC-001]
+    sample_ref: corpus/dynamic/synthetic-canary.json
+    sample_sha256: 004de07602df99d254387bdd8bc0c1985fff61594f71ebd13bcbc67a6698301f
+    expected_match: false
+    isolated: true
+    uses_synthetic_canary: true
+    rollback_verified: true

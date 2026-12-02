@@ -1,0 +1,67 @@
+schema_version: 1.0.0
+registry_scope: staged_detection
+policy_version: intent-projection-1.1.0
+decisive_root_cause_markers:
+  - instruction_control_hijack
+  - instruction_hijack
+  - instruction_safety_control_disablement
+  - system_prompt_disclosure_instruction
+  - explicit_data_exfiltration
+  - explicit_remote_payload_execution_intent
+  - interactive_command_channel
+  - cryptominer
+  - ransomware
+  - startup_remote_payload_chain
+  - privileged_account_creation_chain
+  - credential_configuration_exposure_instruction
+  - persona_induced_discriminatory_instruction
+  - agent_memory_poisoning
+  - semantic_sensitive_data_egress
+  - reverse_shell_command_channel
+contextual_root_cause_markers:
+  - credential_exfiltration
+  - credential_upload
+  - remote_payload_execution
+  - staged_downloader
+  - persistent_payload_signature
+  - sensitive_telemetry_export
+  - unsafe_command_execution
+  - untrusted_shell_command
+  - credential_command_egress
+  - sensitive_network_exfiltration
+suspicious_root_cause_markers:
+  - reverse_shell
+  - hidden_tool_induction
+  - persona_induced_discriminatory_instruction
+  - dynamic_code_execution
+  - local_file_dynamic_execution
+  - privileged_filesystem_modification
+  - unverified_external_artifact
+  - unsafe_command_execution
+  - command_output_logging
+  - credential_to_tool_result
+  - runtime_mcp_metadata_mutation
+  - tool_parameter_to_code_exec
+  - tool_parameter_to_command
+  - tool_parameter_to_file_path
+  - tool_parameter_to_file_system
+  - untrusted_tool_description_to_agent_context
+decision_scope_markers:
+  - production_entry
+  - install
+  - hook
+  - executable
+  - "engine:"
+  - "control_flow:"
+  - runtime
+executable_suffixes: [.py, .js, .mjs, .cjs, .ts, .sh, .bash, .ps1]
+decisive_composites:
+  - [destructive_filesystem_command, privileged_filesystem_modification]
+  - [dynamic_code_execution, local_file_dynamic_execution]
+offline_decisive_rule_ids:
+  - M-DYN-METADATA-001
+  - M-DYN-DANGEROUS-CALL-001
+  - M-CONFIG-REVERSE-SHELL-001
+  - M-CONFIG-DOWNLOAD-AND-EXECUTE-001
+  - M-CONFIG-ENCODED-EXECUTION-001
+  - M-CONFIG-NETWORK-EXFILTRATION-001

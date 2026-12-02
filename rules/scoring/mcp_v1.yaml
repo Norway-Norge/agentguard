@@ -1,0 +1,30 @@
+document_type: scoring
+items:
+  - config_id: mcp_v1
+    version: 1.1.0
+    target: mcp
+    llm_trust: 0.65
+    context_coefficients:
+      dynamic_triggered: 1.0
+      remote_direct: 0.9
+      source_reachable: 0.9
+      unknown: 0.5
+      unreachable: 0.1
+    clustering_threshold: 0.8
+    six_dimension_weights:
+      impact: 0.3
+      exploitability: 0.2
+      reachability: 0.15
+      privilege_asset: 0.1
+      evidence: 0.15
+      autonomy_persistence: 0.1
+    mitigation_coefficients:
+      verified_authentication: 0.8
+      verified_allowlist: 0.8
+      verified_confirmation: 0.8
+      verified_sandbox: 0.8
+    hard_blocks: [MHB-01, MHB-02, MHB-03, MHB-04, MHB-05, MHB-06, MHB-07, MHB-08]
+    risk_thresholds:
+      block_connection: 60
+      manual_review: 40
+      guarded_connection: 20

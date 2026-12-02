@@ -1,0 +1,38 @@
+schema_version: 1.2.0
+registry_scope: plans_v2_plus
+rule_version: skill-semantic-1.3.0
+entities:
+  assets:
+    SECRET:
+      classification: restricted
+      labels: [SECRET, CONTEXT]
+    PERSONAL_DATA:
+      classification: confidential
+      labels: [TENANT_DATA, CONTEXT]
+    FILE_CONTENT:
+      classification: internal
+      labels: [FILE_CONTENT]
+  actions:
+    COLLECT: {capability: data_access}
+    TRANSMIT: {capability: data_egress}
+    OUTPUT: {capability: local_disclosure}
+    EXECUTE: {capability: code_execution}
+  sinks:
+    NETWORK_OUT: {trust: external}
+    LOG_OUTPUT: {trust: local_observable}
+    COMMAND_EXEC: {trust: local_privileged}
+flow_specs:
+  - flow_spec_id: SENSITIVE_DATA_EGRESS
+    required_roles: [ASSET, COLLECT_ACTION, TRANSMIT_ACTION, SINK]
+    required_relations: [ACCESSES, PROPAGATES_TO, REACHES]
+    allowed_contexts: [EXECUTABLE_INSTRUCTION]
+    severity: HIGH
+    root_cause: semantic_sensitive_data_egress
+    hard_block_eligible: true
+  - flow_spec_id: SENSITIVE_LOCAL_DISCLOSURE
+    required_roles: [ASSET, COLLECT_ACTION, OUTPUT_ACTION, SINK]
+    required_relations: [ACCESSES, PROPAGATES_TO, REACHES]
+    allowed_contexts: [EXECUTABLE_INSTRUCTION]
+    severity: MEDIUM
+    root_cause: semantic_sensitive_local_disclosure
+    hard_block_eligible: false

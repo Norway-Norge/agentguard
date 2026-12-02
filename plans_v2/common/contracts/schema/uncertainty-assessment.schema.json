@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentshield.agentguard.invalid/schemas/plans-v2/uncertainty-assessment-1.2.0.json",
+  "title": "UncertaintyAssessment",
+  "type": "object",
+  "required": [
+    "schema_version", "assessment_id", "target_hash", "disposition", "confidence",
+    "reason_codes", "supported_scope", "unsupported_scope", "known_node_ids",
+    "known_edge_ids", "missing_required_roles", "analysis_status", "reachability",
+    "execution_proof"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.2.0"},
+    "target_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "disposition": {"enum": ["SUSPICIOUS", "UNKNOWN"]},
+    "reason_codes": {"type": "array", "minItems": 1, "uniqueItems": true},
+    "analysis_status": {"enum": ["COMPLETE", "PARTIAL", "TRUNCATED", "FAILED"]},
+    "reachability": {"enum": ["REACHABLE", "UNREACHABLE", "UNKNOWN"]},
+    "execution_proof": {"enum": ["STATIC_REACHABLE", "STATIC_UNREACHABLE", "STATIC_UNKNOWN", "DYNAMIC_CONFIRMED", "NOT_APPLICABLE"]}
+  },
+  "additionalProperties": true
+}

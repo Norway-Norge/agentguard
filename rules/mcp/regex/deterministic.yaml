@@ -1,0 +1,23 @@
+document_type: rules
+items:
+  - rule_id: M-REGEX-GENERIC-001
+    name: MCP deterministic source pattern
+    engine: regex
+    targets: [mcp_source]
+    kind: detection
+    category: deterministic_static
+    root_cause: unsafe_mcp_source_pattern
+    severity: medium
+    c_i: 0.9
+    languages: [python, typescript]
+    sources: [mcp_source]
+    sinks: [tool_handler]
+    constraints: [reachable_tool_context]
+    exclusions: [documentation_and_mock_context]
+    remediation: [replace_the_unsafe_pattern_with_a_bounded_operation]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

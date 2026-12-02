@@ -1,0 +1,25 @@
+document_type: rules
+items:
+  - rule_id: M-AST-GENERIC-001
+    name: MCP Tool to high-impact API call
+    engine: ast
+    targets: [mcp_source]
+    kind: detection
+    category: code_execution
+    root_cause: tool_argument_reaches_high_impact_api
+    severity: high
+    c_i: 0.95
+    languages: [python, typescript]
+    sources: [tool_argument]
+    sinks: [high_impact_api]
+    constraints: [registered_tool_handler_is_reachable]
+    exclusions: [fixed_bounded_operation]
+    remediation: [use_fixed_operations_and_parameter_specific_validation]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

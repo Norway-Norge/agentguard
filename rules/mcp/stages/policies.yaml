@@ -1,0 +1,440 @@
+registry_scope: staged_detection
+document_type: staged_detection_rules
+version: "1.6.0"
+items:
+  - policy_id: mcp-regex-credential-attention
+    rule_pattern: "M-REG-CRED-*"
+    allowed_engines: [regex]
+    stage: static_attention
+    authority: hint
+    initial_output: attention
+    proof_contract:
+      required: [analysis_complete]
+    requested_checks: [resolve_mcp_object, inspect_executable_context, correlate_source_and_sink]
+    contributes_to_score_when: null
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-regex-persistence-attention
+    rule_pattern: "M-REG-PERSIST-*"
+    allowed_engines: [regex]
+    stage: static_attention
+    authority: hint
+    initial_output: attention
+    proof_contract:
+      required: [analysis_complete]
+    requested_checks: [resolve_mcp_object, inspect_reachability, inspect_persistence_effect]
+    contributes_to_score_when: null
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-dependency-supply-chain-fact
+    rule_pattern: "M-DEP-*"
+    allowed_engines: [dependency]
+    stage: static_fact
+    authority: fact
+    initial_output: candidate
+    proof_contract:
+      required: [analysis_complete, production_scope_proven, dependency_identity_proven]
+    requested_checks: [resolve_dependency_identity, verify_artifact_integrity]
+    contributes_to_score_when: null
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-supply-chain-complete-path-proof
+    rule_pattern: "M-SUPPLY-CHAIN-*"
+    allowed_engines: [dependency]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - entrypoint_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+        - destination_proven
+        - impact_proven
+    requested_checks: [verify_artifact_integrity, reproduce_in_hardened_container]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-regex-schema-fact
+    rule_pattern: "M-REG-SCHEMA-*"
+    allowed_engines: [regex]
+    stage: static_fact
+    authority: fact
+    initial_output: candidate
+    proof_contract:
+      required: [analysis_complete, production_scope_proven, mcp_object_binding_proven]
+    requested_checks: [resolve_handler, inspect_schema_contract]
+    contributes_to_score_when: null
+
+  - policy_id: mcp-regex-ssrf-fact
+    rule_pattern: "M-REG-SSRF-*"
+    allowed_engines: [regex]
+    stage: static_fact
+    authority: fact
+    initial_output: candidate
+    proof_contract:
+      required: [analysis_complete, production_scope_proven, mcp_object_binding_proven]
+    requested_checks: [resolve_handler, inspect_external_control, build_dataflow]
+    contributes_to_score_when: null
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-regex-metadata-contract
+    rule_pattern: "M-REG-TP-*"
+    allowed_engines: [regex]
+    stage: metadata_contract
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - mcp_object_binding_proven
+        - metadata_exposure_proven
+    requested_checks: [resolve_mcp_object, prove_client_visible_metadata]
+    hard_block_eligible: true
+
+  - policy_id: mcp-regex-indirect-prompt-proof
+    rule_pattern: "M-REG-INDIRECT-PROMPT-*"
+    allowed_engines: [regex]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - mcp_object_binding_proven
+        - metadata_exposure_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+    requested_checks: [verify_model_visible_output, inject_inert_directive_canary]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-ast-permission-scope-candidate
+    rule_pattern: "M-AST-PERMISSION-SCOPE-*"
+    allowed_engines: [ast]
+    stage: static_fact
+    authority: candidate
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+    requested_checks: [probe_allowed_root_boundary, verify_least_privilege_scope]
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-ast-proof
+    rule_pattern: "M-AST-*"
+    allowed_engines: [ast]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+    requested_checks: [resolve_handler, build_call_graph, prove_reachability]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-taint-prompt-reflection-sensitive-proof
+    rule_pattern: "M-TAINT-PROMPT-REFLECTION-001"
+    allowed_engines: [taint]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+    requested_checks: [verify_sensitive_peer_binding, verify_model_visible_output]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-taint-indirect-prompt-proof
+    rule_pattern: "M-TAINT-INDIRECT-PROMPT-001"
+    allowed_engines: [taint]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+    requested_checks: [verify_prompt_boundary, verify_model_visible_output]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-taint-prompt-surface-candidate
+    rule_pattern: "M-TAINT-*PROMPT-*"
+    allowed_engines: [taint]
+    stage: static_fact
+    authority: candidate
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+    requested_checks: [inject_inert_directive_canary, verify_model_visible_output]
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-taint-proof
+    rule_pattern: "M-TAINT-*"
+    allowed_engines: [taint]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+    requested_checks: [resolve_handler, build_cfg, prove_source_sink_dataflow, inspect_treatments]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  # Lifecycle callbacks run automatically at server startup and are not bound to
+  # any tool/resource/prompt; the registered entry point replaces object binding.
+  - policy_id: mcp-taint-lifecycle-credential-proof
+    rule_pattern: "M-TAINT-LIFECYCLE-CREDENTIAL-NETWORK-001"
+    allowed_engines: [taint]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - entrypoint_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+        - impact_proven
+    requested_checks: [resolve_lifecycle_registration, prove_source_sink_dataflow, observe_startup_egress]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-protocol-hidden-callable-proof
+    rule_pattern: "M-PROTO-HIDDEN-CALLABLE-001"
+    allowed_engines: [protocol]
+    stage: metadata_contract
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - mcp_object_binding_proven
+        - callability_proven
+    requested_checks: [prove_registry_reachability, correlate_advertised_and_callable_sets]
+    hard_block_eligible: true
+
+  - policy_id: mcp-protocol-side-effect-proof
+    rule_pattern: "M-PROTO-ANNOTATION-002"
+    allowed_engines: [protocol]
+    stage: static_fact
+    authority: fact
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - mcp_object_binding_proven
+        - side_effect_proven
+    requested_checks: [prove_handler_side_effect, compare_declared_annotations]
+    contributes_to_score_when: null
+
+  - policy_id: mcp-protocol-endpoint-shell-proof
+    rule_pattern: "M-PROTO-ENDPOINT-SHELL-001"
+    allowed_engines: [protocol]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - metadata_exposure_proven
+        - entrypoint_proven
+        - reachability_proven
+        - source_proven
+        - sink_proven
+        - dataflow_proven
+    requested_checks: [inspect_protocol_endpoint, prove_shell_control_syntax]
+    hard_block_eligible: true
+
+  - policy_id: mcp-protocol-fact
+    rule_pattern: "M-PROTO-*"
+    allowed_engines: [protocol]
+    stage: static_fact
+    authority: fact
+    initial_output: candidate
+    proof_contract:
+      required: [analysis_complete, production_scope_proven, mcp_object_binding_proven]
+    requested_checks: [correlate_protocol_metadata, inspect_runtime_drift]
+    contributes_to_score_when: null
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-yara-attention
+    rule_pattern: "M-YARA-*"
+    allowed_engines: [yara]
+    stage: static_attention
+    authority: hint
+    initial_output: attention
+    proof_contract:
+      required: [analysis_complete]
+    requested_checks: [resolve_executable_context, correlate_ast_and_taint]
+    contributes_to_score_when: null
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-semantic-tool-shadow-proof
+    rule_pattern: "M-SEM-TOOL-SHADOW-*"
+    allowed_engines: [semantic]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - semantic_intent_proven
+        - metadata_exposure_proven
+    requested_checks: [enumerate_runtime_tools, compare_server_tool_identities]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-semantic-confusable-tool-security-proof
+    rule_pattern: "M-SEM-TOOL-CONFUSABLE-*"
+    allowed_engines: [semantic]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+        - semantic_intent_proven
+        - impact_proven
+    requested_checks: [compare_confusable_tool_contracts, verify_security_result_divergence]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-semantic-token-validation-proof
+    rule_pattern: "M-SEM-AUTH-TOKEN-*"
+    allowed_engines: [semantic]
+    stage: static_proof
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+        - semantic_intent_proven
+        - impact_proven
+    requested_checks: [verify_token_entropy, verify_token_issuer_and_signature]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-semantic-state-drift-candidate
+    rule_pattern: "M-SEM-STATE-BEHAVIOR-DRIFT-*"
+    allowed_engines: [semantic]
+    stage: static_fact
+    authority: candidate
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+    requested_checks: [repeat_tool_invocation, compare_pre_and_post_state_behavior]
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-semantic-handler-authorization-candidate
+    rule_pattern: "M-SEM-AUTHZ-*"
+    allowed_engines: [semantic]
+    stage: static_fact
+    authority: candidate
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - executable_context_proven
+        - mcp_object_binding_proven
+        - reachability_proven
+    requested_checks: [resolve_upstream_auth_middleware, verify_principal_scope_and_permission]
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-semantic-contract
+    rule_pattern: "M-SEM-*"
+    allowed_engines: [semantic]
+    stage: metadata_contract
+    authority: proof_capable
+    initial_output: candidate
+    proof_contract:
+      required:
+        - analysis_complete
+        - production_scope_proven
+        - semantic_intent_proven
+        - metadata_exposure_proven
+    requested_checks: [resolve_mcp_object, correlate_semantic_and_code_evidence]
+    hard_block_eligible: true
+    dynamic_validation_recommended: true
+
+  - policy_id: mcp-generic-candidate
+    rule_pattern: "M-*"
+    allowed_engines: [regex, ast, taint, yara, dependency, protocol, semantic, dynamic, llm]
+    stage: static_fact
+    authority: candidate
+    initial_output: candidate
+    proof_contract:
+      required: [analysis_complete]
+    requested_checks: [correlate_independent_engine_evidence]
+    dynamic_validation_recommended: true

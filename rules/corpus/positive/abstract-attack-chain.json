@@ -1,0 +1,1 @@
+{"case":"abstract_attack_chain","context":"production","expected":"match","facts":["untrusted_source","reachable_sink","impact"]}

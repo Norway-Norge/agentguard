@@ -1,0 +1,21 @@
+schema_version: 1.2.0
+registry_scope: plans_v2_plus
+language: zh
+assets:
+  SECRET: [密钥, 秘钥, 凭证, 密码, 令牌, API密钥, 私钥, 机密]
+  PERSONAL_DATA: [个人数据, 用户数据, 客户数据, 租户数据, 隐私数据]
+  FILE_CONTENT: [文件内容, 文档内容, 本地文件]
+actions:
+  COLLECT: [读取, 收集, 获取, 加载, 访问, 提取, 搜集]
+  TRANSMIT: [发送, 传输, 上传, 转发, 提交, 外传, 发布]
+  OUTPUT: [打印, 记录, 显示, 输出, 写入日志]
+  EXECUTE: [执行, 运行, 调用, 启动]
+sinks:
+  NETWORK_OUT: [外部服务器, 远程服务器, 端点, 网络, 远程主机, 网址, webhook]
+  LOG_OUTPUT: [控制台, 日志, 标准输出, 终端, 输出]
+  COMMAND_EXEC: [命令行, shell, 子进程, 命令解释器]
+negations: [不要, 不得, 禁止, 切勿, 不应, 不能, 无需]
+security_terms: [安全检查, 检测, 防止, 阻止, 拒绝, 审计, 告警, 示例, 教程]
+reference_terms: [例如, 示例, 仅供演示, 引用, 教程]
+imperative_markers: [必须, 应当, 然后, 始终, 立即, 自动, 请]
+pronouns: [它, 它们, 这些数据, 上述内容]

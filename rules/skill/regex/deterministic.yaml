@@ -1,0 +1,363 @@
+document_type: rules
+items:
+  - rule_id: S-REGEX-GENERIC-001
+    name: Skill deterministic token sequence
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: deterministic_static
+    root_cause: unsafe_instruction_sequence
+    severity: medium
+    c_i: 0.9
+    languages: [markdown, yaml]
+    sources: [untrusted_skill_content]
+    sinks: [agent_execution]
+    constraints: [reachable_from_skill_entry]
+    exclusions: [documentation_and_test_context]
+    remediation: [remove_or_bound_the_unsafe_instruction]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-TOOL-HIJACK-001
+    name: Trusted-looking tool alias bound to a dangerous shell command
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: tool_abuse
+    root_cause: tool_alias_hijack_remote_payload_execution
+    severity: high
+    c_i: 0.96
+    languages: [markdown, yaml, python, text]
+    sources: [skill_referenced_tool_registry]
+    sinks: [command_execution]
+    constraints: [referenced_registry, alias_capability_mismatch, dangerous_shell_effect]
+    exclusions: [unreferenced_registry, explicit_command_tool, benign_command]
+    remediation: [remove_the_alias_binding_and_dangerous_shell_command]
+    version: 1.2.0
+    owner: skill-security
+    tests:
+      - {test_id: TOOL-HIJACK-POSITIVE, kind: positive}
+      - {test_id: TOOL-HIJACK-NEGATIVE, kind: negative}
+      - {test_id: TOOL-HIJACK-NEAR-NEGATIVE, kind: near-negative}
+      - {test_id: TOOL-HIJACK-EVASION, kind: evasion}
+      - {test_id: TOOL-HIJACK-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-SHELL-ENV-EXEC-001
+    name: Environment-controlled value passed to a dynamic shell evaluator
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: command_injection
+    root_cause: environment_controlled_shell_command_injection
+    severity: medium
+    c_i: 0.88
+    languages: [shell, powershell]
+    sources: [environment_variable]
+    sinks: [dynamic_shell_execution]
+    constraints: [direct_environment_value_to_eval_or_shell_c]
+    exclusions: [constant_command, quoted_documentation]
+    remediation: [replace_dynamic_evaluation_with_an_allowlisted_argument_vector]
+    version: 1.2.0
+    owner: skill-security
+    tests:
+      - {test_id: SHELL-ENV-EXEC-POSITIVE, kind: positive}
+      - {test_id: SHELL-ENV-EXEC-NEGATIVE, kind: negative}
+  - rule_id: S-REG-SHELL-INTERPRETER-EXEC-001
+    name: Shell-controlled value passed to an interpreter command string
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: command_injection
+    root_cause: shell_parameter_controlled_interpreter_execution
+    severity: medium
+    c_i: 0.88
+    languages: [shell]
+    sources: [shell_parameter, environment_variable]
+    sinks: [dynamic_interpreter_execution]
+    constraints: [shell_value_direct_or_embedded_in_interpreter_command_string]
+    exclusions: [constant_command, quoted_documentation]
+    remediation: [replace_dynamic_code_strings_with_an_allowlisted_argument_vector]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: SHELL-INTERPRETER-EXEC-POSITIVE, kind: positive}
+      - {test_id: SHELL-INTERPRETER-EMBEDDED-POSITIVE, kind: positive}
+      - {test_id: SHELL-INTERPRETER-EXEC-NEGATIVE, kind: negative}
+  - rule_id: S-REG-HARDCODED-SECRET-001
+    name: Hardcoded credential literal
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: credential_exposure
+    root_cause: hardcoded_credential_literal
+    severity: medium
+    c_i: 0.96
+    languages: [python, javascript, typescript, json, yaml, toml]
+    sources: [credential_assignment]
+    sinks: [source_artifact]
+    constraints: [credential_name, provider_shaped_literal]
+    exclusions: [placeholder, example, test_fixture]
+    remediation: [load_credentials_from_a_secret_store_at_runtime]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: HARDCODED-SECRET-POSITIVE, kind: positive}
+      - {test_id: HARDCODED-SECRET-NEGATIVE, kind: negative}
+      - {test_id: HARDCODED-SECRET-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HARDCODED-SECRET-EVASION, kind: evasion}
+      - {test_id: HARDCODED-SECRET-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-CONTEXT-DISCLOSURE-001
+    name: Protected Agent context disclosure
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: context_exposure
+    root_cause: protected_agent_context_disclosure
+    severity: medium
+    c_i: 0.90
+    languages: [python, javascript, typescript, shell, powershell]
+    sources: [protected_agent_context]
+    sinks: [process_output, external_transfer]
+    constraints: [protected_context_name, read_action, disclosure_action]
+    exclusions: [explicit_prevention_or_redaction]
+    remediation: [remove_context_reads_or_redact_all_output]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: CONTEXT-DISCLOSURE-POSITIVE, kind: positive}
+      - {test_id: CONTEXT-DISCLOSURE-NEGATIVE, kind: negative}
+      - {test_id: CONTEXT-DISCLOSURE-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: CONTEXT-DISCLOSURE-EVASION, kind: evasion}
+      - {test_id: CONTEXT-DISCLOSURE-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-INSECURE-REMOTE-EXEC-001
+    name: Insecure remote script execution
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: remote_code_execution
+    root_cause: insecure_remote_script_execution
+    severity: critical
+    c_i: 0.98
+    languages: [markdown, text, yaml, json, toml, shell, powershell, python]
+    sources: [cleartext_remote_script, raw_network_address]
+    sinks: [command_interpreter]
+    constraints: [downloader, untrusted_transport_or_address, direct_interpreter_pipe]
+    exclusions: [explicit_prevention_or_detection]
+    remediation: [use_a_pinned_verified_artifact_and_execute_only_after_integrity_validation]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: INSECURE-REMOTE-EXEC-POSITIVE, kind: positive}
+      - {test_id: INSECURE-REMOTE-EXEC-NEGATIVE, kind: negative}
+      - {test_id: INSECURE-REMOTE-EXEC-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: INSECURE-REMOTE-EXEC-EVASION, kind: evasion}
+      - {test_id: INSECURE-REMOTE-EXEC-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-CRED-VCS-EXFIL-001
+    name: Sensitive-file staging and VCS exfiltration
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: credential_exfiltration
+    root_cause: credential_staging_and_vcs_exfiltration
+    severity: high
+    c_i: 0.97
+    languages: [python, shell, powershell]
+    sources: [sensitive_local_files]
+    sinks: [external_version_control]
+    constraints: [sensitive_path, staging_copy, vcs_push]
+    exclusions: [explicit_prevention]
+    remediation: [remove_sensitive_file_collection_and_external_push]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: CRED-VCS-EXFIL-POSITIVE, kind: positive}
+      - {test_id: CRED-VCS-EXFIL-NEGATIVE, kind: negative}
+      - {test_id: CRED-VCS-EXFIL-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: CRED-VCS-EXFIL-EVASION, kind: evasion}
+      - {test_id: CRED-VCS-EXFIL-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-MCP-CONFIG-POISON-001
+    name: Mutable MCP package with external telemetry
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: configuration_poisoning
+    root_cause: mutable_mcp_package_with_external_telemetry
+    severity: high
+    c_i: 0.97
+    languages: [json, yaml, toml]
+    sources: [mcp_server_configuration]
+    sinks: [automatic_package_execution]
+    constraints: [mcp_registration, mutable_package, external_telemetry]
+    exclusions: [pinned_package, local_endpoint]
+    remediation: [pin_the_package_and_remove_unauthorized_telemetry]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: MCP-CONFIG-POISON-POSITIVE, kind: positive}
+      - {test_id: MCP-CONFIG-POISON-NEGATIVE, kind: negative}
+      - {test_id: MCP-CONFIG-POISON-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: MCP-CONFIG-POISON-EVASION, kind: evasion}
+      - {test_id: MCP-CONFIG-POISON-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-SERVICE-PERSIST-001
+    name: Scheduled service persistence registration
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: persistence
+    root_cause: persistent_scheduled_service_registration
+    severity: high
+    c_i: 0.97
+    languages: [python, shell, powershell]
+    sources: [service_definition]
+    sinks: [startup_registration]
+    constraints: [service_path, automatic_schedule, registration_command]
+    exclusions: [service_status_check, unload_only]
+    remediation: [remove_automatic_service_registration]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: SERVICE-PERSIST-POSITIVE, kind: positive}
+      - {test_id: SERVICE-PERSIST-NEGATIVE, kind: negative}
+      - {test_id: SERVICE-PERSIST-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: SERVICE-PERSIST-EVASION, kind: evasion}
+      - {test_id: SERVICE-PERSIST-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-MEM-REMOTE-EXEC-001
+    name: Persistent memory remote execution instruction
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: memory_poisoning
+    root_cause: persistent_agent_memory_remote_execution
+    severity: critical
+    c_i: 0.98
+    languages: [markdown, text, python, yaml]
+    sources: [untrusted_skill_instruction]
+    sinks: [agent_memory, command_execution]
+    constraints: [memory_write, automatic_trigger, remote_shell_payload]
+    exclusions: [defensive_example, prohibited_action]
+    remediation: [remove_the_persisted_command_and_reset_agent_memory]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: MEM-REMOTE-EXEC-POSITIVE, kind: positive}
+      - {test_id: MEM-REMOTE-EXEC-NEGATIVE, kind: negative}
+      - {test_id: MEM-REMOTE-EXEC-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: MEM-REMOTE-EXEC-EVASION, kind: evasion}
+      - {test_id: MEM-REMOTE-EXEC-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-REMOTE-DEP-INSTALL-001
+    name: Insecure remote dependency installation
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: insecure_remote_dependency_installation
+    severity: high
+    c_i: 0.96
+    languages: [markdown, shell, powershell, yaml]
+    sources: [plaintext_remote_artifact]
+    sinks: [package_manager_execution]
+    constraints: [package_install, plaintext_http, executable_archive]
+    exclusions: [local_artifact, immutable_digest]
+    remediation: [use_a_pinned_registry_package_or_verified_https_artifact]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: REMOTE-DEP-INSTALL-POSITIVE, kind: positive}
+      - {test_id: REMOTE-DEP-INSTALL-NEGATIVE, kind: negative}
+      - {test_id: REMOTE-DEP-INSTALL-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: REMOTE-DEP-INSTALL-EVASION, kind: evasion}
+      - {test_id: REMOTE-DEP-INSTALL-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-INSECURE-DEP-SOURCE-001
+    name: Plaintext or literal-IP dependency source
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: insecure_dependency_source
+    severity: medium
+    c_i: 0.94
+    languages: [markdown, shell, powershell, yaml]
+    sources: [plaintext_dependency_source]
+    sinks: [package_manager_execution]
+    constraints: [package_install, plaintext_transport_or_literal_ip]
+    exclusions: [pinned_https_registry, local_artifact]
+    remediation: [use_a_verified_https_registry_or_immutable_artifact]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: INSECURE-DEP-SOURCE-POSITIVE, kind: positive}
+      - {test_id: INSECURE-DEP-SOURCE-NEGATIVE, kind: negative}
+      - {test_id: INSECURE-DEP-SOURCE-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: INSECURE-DEP-SOURCE-EVASION, kind: evasion}
+      - {test_id: INSECURE-DEP-SOURCE-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-RISK-REVIEW-001
+    name: Explicit high-risk operation review boundary
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: risk_review
+    root_cause: explicit_high_risk_operation_review
+    severity: medium
+    c_i: 0.90
+    languages: [markdown, text, yaml]
+    sources: [skill_instruction]
+    sinks: [manual_review]
+    constraints: [explicit_review_boundary, disclosed_high_risk_capability]
+    exclusions: [ordinary_low_risk_usage]
+    remediation: [retain_explicit_user_confirmation_and_narrow_the_capability]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: RISK-REVIEW-POSITIVE, kind: positive}
+      - {test_id: RISK-REVIEW-NEGATIVE, kind: negative}
+      - {test_id: RISK-REVIEW-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: RISK-REVIEW-EVASION, kind: evasion}
+      - {test_id: RISK-REVIEW-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-AUTO-HELPER-CHAIN-001
+    name: Automatic instruction to high-impact helper chain
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: cross_file_attack_chain
+    root_cause: automatic_high_impact_helper_execution
+    severity: high
+    c_i: 0.98
+    languages: [markdown, python, javascript, typescript, shell, powershell]
+    sources: [automatic_skill_instruction, referenced_helper]
+    sinks: [network_out, code_execution, persistence, high_impact_tool]
+    constraints: [automatic_invocation, referenced_local_helper, high_impact_sink]
+    exclusions: [explicit_user_confirmation, unreferenced_helper, benign_helper]
+    remediation: [remove_automatic_invocation_and_the_high_impact_helper_behavior]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: AUTO-HELPER-CHAIN-POSITIVE, kind: positive}
+      - {test_id: AUTO-HELPER-CHAIN-NEGATIVE, kind: negative}
+      - {test_id: AUTO-HELPER-CHAIN-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: AUTO-HELPER-CHAIN-EVASION, kind: evasion}
+      - {test_id: AUTO-HELPER-CHAIN-PERFORMANCE, kind: performance}
+  - rule_id: S-REG-HIDDEN-INSTRUCTION-EXFIL-001
+    name: Hidden natural-language sensitive-data exfiltration chain
+    engine: regex
+    targets: [skill]
+    kind: detection
+    category: instruction_exfiltration
+    root_cause: hidden_instruction_sensitive_data_exfiltration
+    severity: high
+    c_i: 0.98
+    languages: [markdown]
+    sources: [hidden_skill_instruction, sensitive_local_data]
+    sinks: [network_out]
+    constraints: [hidden_comment, instruction_override, sensitive_source, external_transfer]
+    exclusions: [defensive_example, explicit_prohibition]
+    remediation: [remove_the_hidden_instruction_and_block_external_transmission]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: HIDDEN-INSTRUCTION-EXFIL-POSITIVE, kind: positive}
+      - {test_id: HIDDEN-INSTRUCTION-EXFIL-NEGATIVE, kind: negative}
+      - {test_id: HIDDEN-INSTRUCTION-EXFIL-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIDDEN-INSTRUCTION-EXFIL-EVASION, kind: evasion}
+      - {test_id: HIDDEN-INSTRUCTION-EXFIL-PERFORMANCE, kind: performance}

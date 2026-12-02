@@ -1,0 +1,26 @@
+document_type: rules
+items:
+  - rule_id: M-DYNAMIC-GENERIC-001
+    name: MCP independently confirmed side effect
+    engine: dynamic
+    targets: [mcp_remote]
+    kind: detection
+    category: dynamic_side_effect
+    root_cause: confirmed_unauthorized_side_effect
+    severity: critical
+    c_i: 0.99
+    languages: [protocol]
+    sources: [authorized_tool_call]
+    sinks: [independent_oracle]
+    constraints: [independent_oracle_confirms_effect]
+    exclusions: [attack_parameter_without_confirmed_effect]
+    remediation: [remove_or_authorize_the_side_effect]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: MCP-DYNAMIC-SAFE, kind: dynamic}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

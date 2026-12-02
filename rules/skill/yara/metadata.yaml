@@ -1,0 +1,25 @@
+document_type: rules
+items:
+  - rule_id: S-YARA-GENERIC-001
+    name: Skill multi-atom supply-chain signature
+    engine: yara
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: coordinated_supply_chain_indicators
+    severity: high
+    c_i: 0.9
+    languages: [binary, text]
+    sources: [skill_artifact]
+    sinks: [installation_or_execution]
+    constraints: [multiple_independent_atoms]
+    exclusions: [single_atom_or_documentation_only]
+    remediation: [remove_the_coordinated_supply_chain_payload]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

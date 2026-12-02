@@ -1,0 +1,45 @@
+document_type: rules
+items:
+  - rule_id: S-TAINT-GUARD-001
+    name: Skill sink-specific authorization guard
+    engine: taint
+    targets: [skill]
+    kind: guard
+    category: taint_guard
+    root_cause: verified_authorization_dominates_skill_sink
+    severity: high
+    c_i: 0.95
+    languages: [python]
+    sources: [tainted_value]
+    sinks: [agent_execution]
+    constraints: [guard_dominates_actual_sink]
+    exclusions: [non_dominating_or_wrong_sink_guard]
+    remediation: [enforce_identity_scope_and_ownership]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: GUARD-VALID, kind: treatment_valid}
+      - {test_id: TREATMENT-MISSING-PRECONDITION, kind: treatment_missing_precondition}
+      - {test_id: TREATMENT-WRONG-SINK, kind: treatment_wrong_sink}
+      - {test_id: TREATMENT-BYPASS, kind: treatment_bypass}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+    treatment:
+      kind: guard
+      input_labels: [untrusted_text]
+      source_trust: [untrusted]
+      applicable_sinks: [agent_execution]
+      preconditions: [authorization_dominates_sink]
+      output_state: VALIDATED
+      output_labels: [untrusted_text]
+      confidence_delta: -0.4
+      proof_requirements: [identity_scope_and_object_ownership]
+      control_flow_requirements: [guard_dominates_actual_sink]
+      failure_state: TAINTED
+      unknown_state: UNKNOWN
+      frameworks: [generic]
+      framework_versions: ["*"]
+      known_bypasses: [alternate_execution_path]

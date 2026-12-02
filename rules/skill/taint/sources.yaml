@@ -1,0 +1,23 @@
+document_type: rules
+items:
+  - rule_id: S-TAINT-SOURCE-001
+    name: Skill untrusted content source
+    engine: taint
+    targets: [skill]
+    kind: source
+    category: taint_source
+    root_cause: untrusted_content_enters_skill_execution
+    severity: medium
+    c_i: 0.95
+    languages: [python, markdown]
+    sources: [skill_argument_or_external_content]
+    sinks: [taint_graph]
+    constraints: [source_is_reachable]
+    exclusions: [verified_constant]
+    remediation: [retain_source_trust_and_labels]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

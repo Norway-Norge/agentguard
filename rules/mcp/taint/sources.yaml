@@ -1,0 +1,23 @@
+document_type: rules
+items:
+  - rule_id: M-TAINT-SOURCE-001
+    name: MCP untrusted Tool argument source
+    engine: taint
+    targets: [mcp_source, mcp_remote]
+    kind: source
+    category: taint_source
+    root_cause: untrusted_tool_argument_enters_handler
+    severity: medium
+    c_i: 0.95
+    languages: [python, typescript, protocol]
+    sources: [tool_argument_or_remote_result]
+    sinks: [taint_graph]
+    constraints: [source_is_reachable]
+    exclusions: [verified_constant]
+    remediation: [retain_source_trust_and_labels]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

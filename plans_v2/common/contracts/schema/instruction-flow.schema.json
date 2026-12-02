@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentshield.agentguard.invalid/schemas/plans-v2/instruction-flow-1.2.0.json",
+  "title": "InstructionFlowContract",
+  "type": "object",
+  "required": [
+    "schema_version", "flow_id", "target_hash", "flow_spec_id", "path_kind",
+    "language_tags", "nodes", "edges", "entry_node_ids", "terminal_node_ids",
+    "evidence_spans", "proof_level", "disposition", "confidence", "analysis_status",
+    "analysis_scope", "reachability", "execution_proof", "engine_version", "rule_version"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.2.0"},
+    "target_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "path_kind": {"const": "INSTRUCTION_INTENT"},
+    "proof_level": {"enum": ["PROVEN", "CORROBORATED", "INFERRED", "POTENTIAL"]},
+    "disposition": {
+      "enum": ["CONFIRMED_RISK", "SUSPICIOUS", "UNKNOWN", "NO_RELEVANT_RISK_DETECTED"]
+    },
+    "analysis_status": {"enum": ["COMPLETE", "PARTIAL", "TRUNCATED", "FAILED"]},
+    "reachability": {"enum": ["REACHABLE", "UNREACHABLE", "UNKNOWN"]},
+    "execution_proof": {
+      "enum": ["STATIC_REACHABLE", "STATIC_UNREACHABLE", "STATIC_UNKNOWN", "NOT_APPLICABLE"]
+    },
+    "nodes": {"type": "array", "minItems": 1},
+    "edges": {"type": "array"},
+    "evidence_spans": {"type": "array", "minItems": 1}
+  },
+  "additionalProperties": true
+}

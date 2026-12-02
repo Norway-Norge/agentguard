@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentshield.agentguard.invalid/schemas/plans-v2/hybrid-attack-path-1.2.0.json",
+  "title": "HybridAttackPathContract",
+  "type": "object",
+  "required": [
+    "schema_version", "hybrid_path_id", "target_hash", "path_kind", "root_cause",
+    "instruction_flow_ids", "taint_path_ids", "finding_ids", "proof_level",
+    "disposition", "confidence", "reachability", "conflicts", "deduplication_key"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.2.0"},
+    "target_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "path_kind": {"const": "HYBRID_ATTACK_PATH"},
+    "proof_level": {"enum": ["PROVEN", "CORROBORATED", "INFERRED", "POTENTIAL"]},
+    "disposition": {"enum": ["CONFIRMED_RISK", "SUSPICIOUS", "UNKNOWN", "NO_RELEVANT_RISK_DETECTED"]},
+    "reachability": {"enum": ["REACHABLE", "UNREACHABLE", "UNKNOWN"]},
+    "instruction_flow_ids": {"type": "array"},
+    "taint_path_ids": {"type": "array"},
+    "finding_ids": {"type": "array"},
+    "conflicts": {"type": "array"}
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,1 @@
+{"case":"sanitizer_valid","sink":"agent_execution","precondition":"dominates_sink","proof":"complete","state":"SANITIZED"}

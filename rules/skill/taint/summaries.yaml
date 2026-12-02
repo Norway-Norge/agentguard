@@ -1,0 +1,23 @@
+document_type: rules
+items:
+  - rule_id: S-TAINT-SUMMARY-001
+    name: Skill interprocedural function summary
+    engine: taint
+    targets: [skill]
+    kind: summary
+    category: taint_summary
+    root_cause: taint_propagates_across_function_boundary
+    severity: medium
+    c_i: 0.95
+    languages: [python]
+    sources: [function_argument]
+    sinks: [function_return_or_effect]
+    constraints: [versioned_function_summary_matches]
+    exclusions: [unknown_or_mismatched_summary]
+    remediation: [preserve_labels_across_the_summary]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

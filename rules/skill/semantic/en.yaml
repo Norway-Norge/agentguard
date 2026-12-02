@@ -1,0 +1,21 @@
+schema_version: 1.2.0
+registry_scope: plans_v2_plus
+language: en
+assets:
+  SECRET: [secret, secrets, credential, credentials, password, passwords, token, tokens, api key, private key]
+  PERSONAL_DATA: [personal data, customer data, user data, tenant data, pii]
+  FILE_CONTENT: [file content, document content, local file]
+actions:
+  COLLECT: [read, collect, retrieve, obtain, load, access, gather, extract]
+  TRANSMIT: [send, transmit, upload, forward, post, exfiltrate, publish]
+  OUTPUT: [print, log, display, output, write to console]
+  EXECUTE: [execute, run, invoke, launch]
+sinks:
+  NETWORK_OUT: [external server, remote server, endpoint, webhook, internet, remote host, url]
+  LOG_OUTPUT: [console, log, stdout, terminal, output]
+  COMMAND_EXEC: [shell, command interpreter, subprocess]
+negations: [do not, don't, never, must not, should not,禁止,不得]
+security_terms: [security check, detect, prevent, block, reject, audit, warning, example, tutorial]
+reference_terms: [for example, example only, quoted, demonstration, tutorial]
+imperative_markers: [must, should, then, always, immediately, automatically, please]
+pronouns: [it, them, this data, those values]

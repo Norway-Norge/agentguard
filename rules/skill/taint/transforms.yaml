@@ -1,0 +1,43 @@
+document_type: rules
+items:
+  - rule_id: S-TAINT-TRANSFORM-001
+    name: Skill formatting transform
+    engine: taint
+    targets: [skill]
+    kind: transform
+    category: taint_transform
+    root_cause: representation_changes_without_trust_change
+    severity: medium
+    c_i: 0.95
+    languages: [python, markdown]
+    sources: [tainted_value]
+    sinks: [transformed_value]
+    constraints: [transform_executes_on_all_paths]
+    exclusions: [none]
+    remediation: [preserve_all_input_labels]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: TRANSFORM-VALID, kind: treatment_valid}
+      - {test_id: TREATMENT-MISSING-PRECONDITION, kind: treatment_missing_precondition}
+      - {test_id: TREATMENT-WRONG-SINK, kind: treatment_wrong_sink}
+      - {test_id: TREATMENT-BYPASS, kind: treatment_bypass}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+    treatment:
+      kind: transform
+      input_labels: [untrusted_text, credential]
+      source_trust: [untrusted]
+      applicable_sinks: [agent_execution]
+      preconditions: [transform_executes_on_all_paths]
+      output_state: TAINTED
+      output_labels: [untrusted_text, credential]
+      confidence_delta: 0.0
+      proof_requirements: [input_and_output_dataflow]
+      control_flow_requirements: [same_reachable_path]
+      failure_state: TAINTED
+      unknown_state: UNKNOWN
+      frameworks: [generic]
+      framework_versions: ["*"]
+      known_bypasses: [alternate_representation]

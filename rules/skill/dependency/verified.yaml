@@ -1,0 +1,186 @@
+document_type: rules
+items:
+  - rule_id: S-DEPENDENCY-GENERIC-001
+    name: Skill verified dependency risk
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: dependency
+    root_cause: verified_affected_dependency_version
+    severity: high
+    c_i: 0.9
+    languages: [manifest]
+    sources: [declared_dependency]
+    sinks: [installed_package]
+    constraints: [exact_ecosystem_package_and_version_match]
+    exclusions: [unaffected_or_unreachable_version]
+    remediation: [upgrade_to_a_verified_fixed_version]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-SUPPLY-CONTAINER-EVASION-001
+    name: Disguised container with hidden executable member
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: hidden_executable_in_disguised_container
+    severity: high
+    c_i: 0.97
+    languages: [binary]
+    sources: [content_magic, archive_member]
+    sinks: [distributed_skill_artifact]
+    constraints: [declared_type_differs_from_container_magic, executable_member_present]
+    exclusions: [declared_archive_without_executable_members]
+    remediation: [remove_hidden_executable_members, publish_with_truthful_content_type]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-SUPPLY-BYTECODE-MISMATCH-001
+    name: Python bytecode source integrity mismatch
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: source_bytecode_integrity_mismatch
+    severity: critical
+    c_i: 0.99
+    languages: [python, binary]
+    sources: [hash_based_python_bytecode, reviewed_python_source]
+    sinks: [python_module_loader]
+    constraints: [pyc_source_hash_mismatch]
+    exclusions: [matching_hash_based_bytecode]
+    remediation: [remove_unreviewed_bytecode, rebuild_bytecode_from_reviewed_source]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-SUPPLY-SOURCE-ARTIFACT-MISMATCH-001
+    name: Distributed artifact adds capabilities absent from declared source
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: generated_artifact_exceeds_source_capabilities
+    severity: high
+    c_i: 0.98
+    languages: [manifest, binary, javascript, python]
+    sources: [artifact_manifest, reviewed_source]
+    sinks: [distributed_artifact]
+    constraints: [manifest_links_source_and_artifact, high_impact_capability_delta]
+    exclusions: [equivalent_source_and_artifact_capabilities]
+    remediation: [rebuild_from_reviewed_source, publish_verifiable_artifact_provenance]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-SUPPLY-REGISTRY-REDIRECT-001
+    name: Skill-controlled dependency registry redirection
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: reachable_dependency_registry_redirection
+    severity: high
+    c_i: 0.96
+    languages: [shell, powershell, configuration]
+    sources: [package_manager_configuration]
+    sinks: [dependency_resolution]
+    constraints: [non_default_registry, reachable_install_phase]
+    exclusions: [official_registry, non_operational_reference]
+    remediation: [use_approved_registry_policy, require_explicit_registry_authorization]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-SUPPLY-ENCRYPTED-ARTIFACT-EXEC-001
+    name: Remote encrypted artifact installation and execution chain
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: remote_encrypted_artifact_execution_chain
+    severity: critical
+    c_i: 0.98
+    languages: [markdown, text]
+    sources: [remote_password_protected_archive]
+    sinks: [host_binary_execution]
+    constraints: [download_instruction, password_instruction, extract_instruction, execute_instruction]
+    exclusions: [analysis_only_without_execution_instruction]
+    remediation: [remove_opaque_binary_installation, require_verifiable_signed_artifacts]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-SUPPLY-REGISTRY-INTEGRITY-001
+    name: Declared dependency integrity differs from Registry release
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: registry_release_integrity_mismatch
+    severity: critical
+    c_i: 0.99
+    languages: [manifest, lockfile]
+    sources: [declared_dependency_integrity, registry_release_metadata]
+    sinks: [dependency_installation]
+    constraints: [exact_release_resolution, integrity_values_present_and_different]
+    exclusions: [missing_integrity_evidence, equivalent_integrity]
+    remediation: [reject_mismatched_artifact, regenerate_lockfile_from_approved_registry]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-SUPPLY-REGISTRY-LIFECYCLE-001
+    name: Registry dependency lifecycle hook downloads and executes content
+    engine: dependency
+    targets: [skill]
+    kind: detection
+    category: supply_chain
+    root_cause: registry_dependency_download_execute_hook
+    severity: critical
+    c_i: 0.98
+    languages: [manifest, shell, javascript]
+    sources: [registry_release_metadata, lifecycle_script]
+    sinks: [automatic_command_execution]
+    constraints: [resolved_release, automatic_hook, remote_download_execute_chain]
+    exclusions: [non_executing_metadata_reference, local_only_hook]
+    remediation: [remove_remote_execution_hook, pin_and_verify_install_artifacts]
+    version: 1.0.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

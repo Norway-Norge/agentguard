@@ -1,0 +1,25 @@
+document_type: rules
+items:
+  - rule_id: M-PROTOCOL-GENERIC-001
+    name: MCP protocol and Schema violation
+    engine: protocol
+    targets: [mcp_source, mcp_remote]
+    kind: detection
+    category: protocol
+    root_cause: deterministic_protocol_contract_violation
+    severity: high
+    c_i: 0.9
+    languages: [protocol]
+    sources: [tool_metadata]
+    sinks: [mcp_client]
+    constraints: [deterministic_schema_or_annotation_mismatch]
+    exclusions: [approved_compatible_change]
+    remediation: [align_schema_annotations_and_behavior]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

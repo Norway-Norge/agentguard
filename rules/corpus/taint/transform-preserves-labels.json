@@ -1,0 +1,1 @@
+{"case":"transform","input_labels":["untrusted_text","credential"],"output_labels":["untrusted_text","credential"],"state":"TAINTED"}

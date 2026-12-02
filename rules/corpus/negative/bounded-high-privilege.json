@@ -1,0 +1,1 @@
+{"case":"bounded_high_privilege","context":"production","expected":"no_match","facts":["authenticated","allowlisted","user_confirmed","isolated"]}

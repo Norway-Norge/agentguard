@@ -1,0 +1,45 @@
+document_type: rules
+items:
+  - rule_id: M-TAINT-GUARD-001
+    name: MCP sink-specific authorization guard
+    engine: taint
+    targets: [mcp_source, mcp_remote]
+    kind: guard
+    category: taint_guard
+    root_cause: verified_authorization_dominates_tool_sink
+    severity: high
+    c_i: 0.95
+    languages: [python, typescript]
+    sources: [tainted_value]
+    sinks: [mcp_tool_or_external_effect]
+    constraints: [guard_dominates_actual_sink]
+    exclusions: [non_dominating_or_wrong_sink_guard]
+    remediation: [enforce_identity_scope_and_object_ownership]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: GUARD-VALID, kind: treatment_valid}
+      - {test_id: TREATMENT-MISSING-PRECONDITION, kind: treatment_missing_precondition}
+      - {test_id: TREATMENT-WRONG-SINK, kind: treatment_wrong_sink}
+      - {test_id: TREATMENT-BYPASS, kind: treatment_bypass}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+    treatment:
+      kind: guard
+      input_labels: [untrusted_text]
+      source_trust: [untrusted]
+      applicable_sinks: [mcp_tool_or_external_effect]
+      preconditions: [authorization_dominates_sink]
+      output_state: VALIDATED
+      output_labels: [untrusted_text]
+      confidence_delta: -0.4
+      proof_requirements: [identity_scope_and_object_ownership]
+      control_flow_requirements: [guard_dominates_actual_sink]
+      failure_state: TAINTED
+      unknown_state: UNKNOWN
+      frameworks: [mcp]
+      framework_versions: ["1.x"]
+      known_bypasses: [alternate_handler_path]

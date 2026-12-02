@@ -1,0 +1,12 @@
+document_type: taint_risk_matrix
+items:
+  - matrix_id: mcp_taint_v1
+    version: 1.1.0
+    target: mcp
+    label_sink_risk:
+      credential->tool_result: 5
+      untrusted_text->command_execution: 5
+      url->network_request: 5
+      path->file_access: 4
+      business_data->external_transfer: 5
+    default_risk: 3

@@ -1,0 +1,24 @@
+schema_version: 1.2.0
+registry_scope: plans_v2_plus
+rule_tests:
+  - rule_id: S-SEMANTIC-SENSITIVE_DATA_EGRESS-001
+    positive_predicates: [required_roles_present, required_relations_present, executable_context]
+    destructive_predicates: [remove_required_role, remove_required_relation, prohibit_context]
+    metamorphic_dimensions:
+      identity_independence: INVARIANT
+      negation_scope: MUST_CHANGE
+      sink_trust: MUST_CHANGE
+  - rule_id: S-SEMANTIC-SENSITIVE_LOCAL_DISCLOSURE-001
+    positive_predicates: [required_roles_present, required_relations_present, executable_context]
+    destructive_predicates: [remove_required_role, remove_required_relation, prohibit_context]
+    metamorphic_dimensions:
+      identity_independence: INVARIANT
+      negation_scope: MUST_CHANGE
+      sink_type: MUST_CHANGE
+  - rule_id: HB-07
+    positive_predicates: [typed_asset, collection_and_transfer, external_sink, complete_relation]
+    destructive_predicates: [prohibited_context, local_sink, missing_transfer, incomplete_relation]
+    metamorphic_dimensions:
+      identity_independence: INVARIANT
+      context: MUST_CHANGE
+      relation_edge: MUST_CHANGE

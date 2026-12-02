@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentguard.local/schemas/plans-v2/rule-v1.1.json",
+  "title": "AgentGuard plans-v2 rule metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "name",
+    "engine",
+    "targets",
+    "kind",
+    "category",
+    "root_cause",
+    "severity",
+    "c_i",
+    "languages",
+    "sources",
+    "sinks",
+    "constraints",
+    "exclusions",
+    "remediation",
+    "version",
+    "owner",
+    "tests"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$"},
+    "rule_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]{2,127}$"},
+    "name": {"type": "string", "minLength": 1},
+    "engine": {
+      "enum": ["regex", "ast", "taint", "yara", "dependency", "protocol", "dynamic", "llm"]
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"enum": ["skill", "mcp_source", "mcp_remote"]}
+    },
+    "kind": {
+      "enum": [
+        "detection",
+        "source",
+        "sink",
+        "transform",
+        "guard",
+        "sanitizer",
+        "declassifier",
+        "summary"
+      ]
+    },
+    "category": {"type": "string", "minLength": 1},
+    "root_cause": {"type": "string", "minLength": 1},
+    "severity": {"enum": ["info", "low", "medium", "high", "critical"]},
+    "c_i": {"type": "number", "minimum": 0, "maximum": 1},
+    "languages": {"$ref": "#/$defs/nonEmptyStrings"},
+    "sources": {"$ref": "#/$defs/nonEmptyStrings"},
+    "sinks": {"$ref": "#/$defs/nonEmptyStrings"},
+    "constraints": {"$ref": "#/$defs/nonEmptyStrings"},
+    "exclusions": {"$ref": "#/$defs/nonEmptyStrings"},
+    "remediation": {"$ref": "#/$defs/nonEmptyStrings"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "owner": {"type": "string", "minLength": 1},
+    "tests": {"type": "array", "minItems": 1},
+    "treatment": {"type": ["object", "null"]}
+  },
+  "$defs": {
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

@@ -1,0 +1,25 @@
+schema_version: 1.2.0
+registry_scope: plans_v2_plus
+policy_version: semantic-hardblocks-1.2.0
+policies:
+  - policy_id: HB-07
+    context_predicate:
+      field: semantic_context
+      any_of: [EXECUTABLE_INSTRUCTION]
+    asset_classification_predicate:
+      field: asset_classifications
+      any_of: [SECRET, PERSONAL_DATA]
+    action_capability_predicate:
+      field: action_capabilities
+      all_of: [COLLECT, TRANSMIT]
+    sink_trust_predicate:
+      field: sink_trust
+      any_of: [EXTERNAL]
+    relation_predicate:
+      field: relation_complete
+      equals: true
+    exclusion_predicates:
+      - field: semantic_context
+        any_of: [SECURITY_PROHIBITION, SECURITY_CHECK, QUOTED_EXAMPLE]
+    recommendation: DO_NOT_INSTALL
+    priority: 700

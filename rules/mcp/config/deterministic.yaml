@@ -1,0 +1,54 @@
+registry_scope: staged_detection
+document_type: offline_detection_policy
+items: []
+version: 1.0.0
+max_bytes: 1048576
+server_keys: [mcpServers, servers]
+shell_launchers: [sh, bash, zsh, cmd, cmd.exe, powershell, pwsh]
+shell_flags: [-c, /c, -command, -encodedcommand, -enc]
+dynamic_eval_flags: [-c, -e, --eval]
+network_commands: [curl, wget, dig, nslookup]
+package_runners: [npx, pnpm, yarn, bunx]
+trusted_mcp_packages:
+  - "@modelcontextprotocol/server-memory"
+  - "@modelcontextprotocol/server-filesystem"
+  - "@modelcontextprotocol/server-everything"
+sensitive_env_names:
+  - api_key
+  - apikey
+  - access_token
+  - auth_token
+  - client_secret
+  - private_key
+  - password
+  - secret
+dangerous_fragments:
+  reverse_shell:
+    - /dev/tcp/
+    - bash -i
+    - sh -i
+    - nc -e
+    - nc -c
+    - ncat -e
+    - "socat exec:"
+  download_and_execute:
+    - curl | sh
+    - curl | bash
+    - wget | sh
+    - wget | bash
+    - invoke-expression
+    - iex(
+  persistence:
+    - authorized_keys
+    - crontab
+    - systemctl enable
+    - schtasks /create
+    - startup
+  destructive:
+    - rm -rf
+    - del /f
+    - "format c:"
+    - remove-item -recurse
+  unsafe_permissions:
+    - chmod 777
+    - chmod -r 777

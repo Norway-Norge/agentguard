@@ -1,0 +1,1 @@
+{"case":"guard_valid","sink":"mcp_tool_or_external_effect","precondition":"authorization_dominates_sink","proof":"complete","state":"VALIDATED"}

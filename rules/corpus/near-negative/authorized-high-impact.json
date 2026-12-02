@@ -1,0 +1,1 @@
+{"case":"authorized_high_impact","context":"production","expected":"no_match","facts":["verified_authorization","bounded_input","audited_effect"]}

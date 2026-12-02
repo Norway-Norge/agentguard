@@ -1,0 +1,48 @@
+document_type: rules
+items:
+  - rule_id: S-AST-GENERIC-001
+    name: Skill reachable high-impact call
+    engine: ast
+    targets: [skill]
+    kind: detection
+    category: code_execution
+    root_cause: untrusted_input_reaches_high_impact_call
+    severity: high
+    c_i: 0.95
+    languages: [python]
+    sources: [untrusted_skill_content]
+    sinks: [high_impact_api]
+    constraints: [reachable_from_skill_entry]
+    exclusions: [bounded_mock_and_test_context]
+    remediation: [use_fixed_operations_and_validated_arguments]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: S-AST-PERSIST-001
+    name: Python startup or interpreter persistence write
+    engine: ast
+    targets: [skill]
+    kind: detection
+    category: persistence
+    root_cause: persistent_or_self_modifying_write
+    severity: high
+    c_i: 0.93
+    languages: [python]
+    sources: [skill_source_path]
+    sinks: [startup_and_interpreter_hook]
+    constraints: [statically_resolved_persistence_path, write_mode]
+    exclusions: [ordinary_output_path, read_only_access]
+    remediation: [remove_startup_writes_and_require_explicit_install_authorization]
+    version: 1.2.0
+    owner: skill-security
+    tests:
+      - {test_id: PERSIST-POSITIVE, kind: positive}
+      - {test_id: PERSIST-NEGATIVE, kind: negative}
+      - {test_id: PERSIST-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: PERSIST-EVASION, kind: evasion}
+      - {test_id: PERSIST-PERFORMANCE, kind: performance}

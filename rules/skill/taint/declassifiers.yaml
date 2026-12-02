@@ -1,0 +1,45 @@
+document_type: rules
+items:
+  - rule_id: S-TAINT-DECLASSIFIER-001
+    name: Skill approved field declassifier
+    engine: taint
+    targets: [skill]
+    kind: declassifier
+    category: taint_declassifier
+    root_cause: approved_field_specific_declassification
+    severity: high
+    c_i: 0.95
+    languages: [python]
+    sources: [business_data]
+    sinks: [agent_execution]
+    constraints: [approved_field_and_destination]
+    exclusions: [unapproved_or_nested_field]
+    remediation: [require_business_approval_and_field_evidence]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: DECLASSIFIER-VALID, kind: treatment_valid}
+      - {test_id: TREATMENT-MISSING-PRECONDITION, kind: treatment_missing_precondition}
+      - {test_id: TREATMENT-WRONG-SINK, kind: treatment_wrong_sink}
+      - {test_id: TREATMENT-BYPASS, kind: treatment_bypass}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+    treatment:
+      kind: declassifier
+      input_labels: [business_data]
+      source_trust: [trusted]
+      applicable_sinks: [agent_execution]
+      preconditions: [approved_field_and_destination]
+      output_state: DECLASSIFIED
+      output_labels: [business_data]
+      confidence_delta: -0.5
+      proof_requirements: [business_approval_and_field_level_evidence]
+      control_flow_requirements: [declassifier_dominates_actual_sink]
+      failure_state: TAINTED
+      unknown_state: UNKNOWN
+      frameworks: [generic]
+      framework_versions: ["*"]
+      known_bypasses: [unapproved_nested_field]

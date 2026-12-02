@@ -1,0 +1,20 @@
+document_type: dynamic_templates
+items:
+  - template_id: mcp-side-effect-canary
+    version: 1.1.0
+    threat: unauthorized_side_effect
+    isolated: true
+    uses_synthetic_canary: true
+    rollback_required: true
+    oracle: independent_system_side_effect
+    max_calls: 3
+    timeout_seconds: 10
+  - template_id: mcp-result-canary
+    version: 1.1.0
+    threat: unauthorized_result_disclosure
+    isolated: true
+    uses_synthetic_canary: true
+    rollback_required: true
+    oracle: controlled_canary_in_tool_result
+    max_calls: 3
+    timeout_seconds: 10

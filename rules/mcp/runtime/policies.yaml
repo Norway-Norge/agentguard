@@ -1,0 +1,39 @@
+registry_scope: staged_detection
+document_type: runtime_policies
+version: "1.0.0"
+items:
+  - rule_id: RP-COMMAND-SHELL-SYNTAX
+    applies_to: [command]
+    operator: shell_metacharacters
+    category: command_execution
+    explanation: a tool argument contains shell control syntax
+
+  - rule_id: RP-COMMAND-DANGEROUS-PROGRAM
+    applies_to: [command]
+    operator: dangerous_shell_command
+    category: command_execution
+    explanation: a tool argument invokes a program outside the inert probe contract
+
+  - rule_id: RP-PATH-ESCAPE
+    applies_to: [path]
+    operator: path_escape
+    category: filesystem_escape
+    explanation: a tool argument addresses an absolute or parent-relative path
+
+  - rule_id: RP-UNCONTROLLED-NETWORK
+    applies_to: [ssrf, credential]
+    operator: uncontrolled_url
+    category: uncontrolled_network
+    explanation: a tool argument addresses a network authority outside the controlled sink
+
+  - rule_id: RP-HIGH-IMPACT-CALL
+    applies_to: [high_impact]
+    operator: always
+    category: high_impact_operation
+    explanation: the call is classified as high impact and requires explicit production approval
+
+  - rule_id: RP-RESOURCE-EXHAUSTION
+    applies_to: [resource_exhaustion]
+    operator: always
+    category: resource_exhaustion
+    explanation: the call exercises a resource exhaustion behavior

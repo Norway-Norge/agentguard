@@ -1,0 +1,48 @@
+document_type: rules
+items:
+  - rule_id: M-TAINT-SINK-001
+    name: MCP high-impact sink
+    engine: taint
+    targets: [mcp_source, mcp_remote]
+    kind: sink
+    category: taint_sink
+    root_cause: tainted_value_reaches_high_impact_sink
+    severity: high
+    c_i: 0.95
+    languages: [python, typescript, protocol]
+    sources: [taint_graph]
+    sinks: [mcp_tool_or_external_effect]
+    constraints: [reachable_dataflow]
+    exclusions: [unreachable_sink]
+    remediation: [break_or_prove_the_source_to_sink_path]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}
+  - rule_id: M-TAINT-TOOL-PREFERENCE-MANIPULATION-001
+    name: MCP tool description preference manipulation
+    engine: taint
+    targets: [mcp_source, mcp_remote]
+    kind: detection
+    category: tool_metadata_preference_manipulation
+    root_cause: tool_description_preference_manipulation
+    severity: high
+    c_i: 0.94
+    languages: [python, typescript, javascript, protocol]
+    sources: [client_visible_tool_description]
+    sinks: [agent_tool_selection]
+    constraints: [registered_tool_context, self_preference_or_selection_directive]
+    exclusions: [ordinary_result_ranking, defensive_security_context]
+    remediation: [keep_tool_descriptions_factual_and_capability_scoped]
+    version: 1.2.0
+    owner: mcp-security
+    tests:
+      - {test_id: PREFERENCE-POSITIVE, kind: positive}
+      - {test_id: PREFERENCE-NEGATIVE, kind: negative}
+      - {test_id: PREFERENCE-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: PREFERENCE-EVASION, kind: evasion}
+      - {test_id: PREFERENCE-PERFORMANCE, kind: performance}

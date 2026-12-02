@@ -1,0 +1,25 @@
+document_type: rules
+items:
+  - rule_id: S-TAINT-SINK-001
+    name: Skill high-impact sink
+    engine: taint
+    targets: [skill]
+    kind: sink
+    category: taint_sink
+    root_cause: tainted_value_reaches_skill_impact
+    severity: high
+    c_i: 0.95
+    languages: [python]
+    sources: [taint_graph]
+    sinks: [agent_execution]
+    constraints: [reachable_dataflow]
+    exclusions: [unreachable_sink]
+    remediation: [break_or_prove_the_source_to_sink_path]
+    version: 1.1.0
+    owner: skill-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

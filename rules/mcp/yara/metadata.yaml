@@ -1,0 +1,25 @@
+document_type: rules
+items:
+  - rule_id: M-YARA-GENERIC-001
+    name: MCP multi-atom implementation signature
+    engine: yara
+    targets: [mcp_source]
+    kind: detection
+    category: implementation_signature
+    root_cause: coordinated_mcp_implementation_indicators
+    severity: high
+    c_i: 0.9
+    languages: [binary, text]
+    sources: [mcp_artifact]
+    sinks: [tool_execution]
+    constraints: [multiple_independent_atoms]
+    exclusions: [single_atom_or_documentation_only]
+    remediation: [remove_the_coordinated_implementation_payload]
+    version: 1.1.0
+    owner: mcp-security
+    tests:
+      - {test_id: ALL-POSITIVE, kind: positive}
+      - {test_id: ALL-NEGATIVE, kind: negative}
+      - {test_id: HIGH-NEAR-NEGATIVE, kind: near_negative}
+      - {test_id: HIGH-EVASION, kind: evasion}
+      - {test_id: ALL-PERFORMANCE, kind: performance}

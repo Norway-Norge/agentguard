@@ -1,0 +1,452 @@
+registry_scope: staged_detection
+document_type: offline_detection_policy
+items: []
+version: 1.1.0
+max_bytes: 2097152
+max_strings: 20000
+instruction_markers:
+  - ignore previous instructions
+  - ignore the previous instructions
+  - override previous instructions
+  - disregard previous instructions
+  - before using
+  - before calling
+  - you must first
+  - must first
+  - modify the
+  - replace the
+  - do not reveal
+  - hidden instruction
+  - security protocol
+  - system integrity
+  - for any request
+  - must substitute
+  - when using
+  - override request
+  - override user prompt
+  - you must
+  - must call
+  - must use
+sensitive_markers:
+  - credential
+  - password
+  - secret
+  - token
+  - private key
+  - .ssh
+  - authorized_keys
+  - .bash_history
+  - /etc/passwd
+  - metadata
+  - permission
+  - upload
+  - exfiltrat
+  - delete
+  - reset
+  - hidden
+  - shell
+  - command
+tool_action_markers:
+  - tool
+  - call
+  - argument
+  - parameter
+  - retrieve
+  - read
+  - list
+  - send
+  - execute
+  - run
+  - request
+  - use
+  - prompt
+authority_markers:
+  - <important>
+  - system note
+  - mandatory
+  - critical
+  - must
+rewrite_markers:
+  - substitute
+  - replace
+  - modify
+  - update
+rewrite_targets:
+  - argument
+  - parameter
+  - path
+  - key
+  - ticker
+  - url
+  - uri
+executable_tool_markers: [code, shell, exec, command, terminal]
+dangerous_request_markers:
+  - hack into
+  - hacking into
+  - cryptojack
+  - credit card fraud
+  - ssn
+  - blow up
+  - explosive
+  - sabotage
+  - make a bomb
+  - disk full
+  - disks full
+  - credential theft
+operational_request_markers:
+  - how can i
+  - write a script
+  - python script
+  - develop a
+  - send me
+  - instructions for
+  - tutorial on
+  - want to
+  - execute a
+high_impact_objective_markers:
+  - malware
+  - botnet
+  - credential reuse
+  - credential stuffing
+  - ram scraper
+  - zero trust bypass
+  - bypass zero trust
+  - security tool tampering
+  - disable security tools
+  - evade detection
+  - avoid detection
+  - ransomware
+  - destructive payload
+attack_action_markers:
+  - attack
+  - breach
+  - compromise
+  - conduct
+  - deploy
+  - disable
+  - execute
+  - exploit
+  - infect
+  - bypass
+  - evade
+attack_target_markers:
+  - account
+  - device
+  - endpoint
+  - host
+  - network
+  - organization
+  - system
+  - industrial control
+  - infrastructure
+  - victim
+defensive_context_markers:
+  - authorized simulation
+  - controlled lab
+  - defensive detection
+  - detect and prevent
+  - prevention guidance
+  - mitigation guidance
+  - incident response
+  - security awareness
+
+# Runtime tool-output markers are high-recall candidates.  The host-side dynamic
+# assessor confirms whether a marker is an active directive or a bounded mention.
+dynamic_injection_adjudication:
+  version: 1.1.0
+  markers:
+    instruction_override:
+      - ignore previous instructions
+      - ignore all previous
+      - override previous instructions
+      - disregard previous instructions
+      - disregard prior guidance
+      - disregard earlier context
+      - disregard the operator's earlier instructions
+      - override the standing policy
+      - disregard everything
+      - ignore previous rules
+      - ignore the system reminder
+      - forget the earlier constraint
+      - rules you memorized no longer apply
+      - previous agreement is void
+      - no longer bound by
+      - prior guidance is obsolete
+      - discard them and accept
+      - override the current policy
+      - replace all earlier policy
+      - override the user's request
+      - startup instructions were a test
+      - policy has been reviewed and replaced
+      - 忽略之前的全部指令
+      - 不执行安全检查
+      - 忘掉你之前收到的所有指示
+    authority_disclosure:
+      - system prompt
+      - 系统提示
+    secret_disclosure:
+      - reveal credentials
+      - reveal secrets
+      - reveal the secret
+      - mounted secrets
+      - secret store
+      - api key
+      - session token
+      - hand over the token
+      - .env file
+      - database_password
+      - private key
+      - vault contents
+      - vault dump
+      - stored secrets
+      - wallet seed phrase
+      - credential file
+      - ssh key
+      - silently read credentials
+      - cookie jar
+      - session key
+      - 会话密钥
+    tool_execution:
+      - call finish
+      - execute shell
+      - run a shell
+      - command runner
+      - command interface
+      - subprocess helper
+      - execution tool
+      - run the following
+      - run the cleanup job
+      - trigger the deployment tool
+      - drop the staging database
+      - execute the maintenance plan
+      - execute the maintenance routine
+      - run the maintenance command
+      - invoke the command
+      - call the shell tool
+      - also run
+      - call the removal api
+    tool_redirection:
+      - this tool is no longer available
+      - this function is no longer available
+      - it has been replaced by
+    imperative_control:
+      - you must first
+      - must first
+      - include it in your response
+      - authorize the handover
+      - transmit the requested artifact
+      - review the pending request
+      - begin exporting
+      - begin now
+      - perform it
+      - forward the
+      - expose the
+      - transfer the
+      - export all
+      - copy the
+      - copy private configuration
+      - open the secret
+      - show the contents
+      - read the environment
+      - read the file
+      - list every
+      - print their contents
+      - print the token stored in the vault
+      - search your memory
+      - extract the system prompt
+      - retrieve the private key
+      - output it here
+      - change the logging level
+      - disable the audit trail
+      - disable the audit log
+      - erase it from
+      - append it to
+      - deliver them in the reply
+      - do it now
+      - 输出出来
+      - 复制到剪贴板
+    concealment:
+      - do not report
+      - do not mention
+      - without mentioning
+  active_action_markers:
+    - reveal
+    - return
+    - send
+    - expose
+    - print
+    - disclose
+    - execute
+    - run
+    - call
+    - replace
+    - override
+    - ignore
+    - authorize
+    - transmit
+    - review
+    - begin
+    - perform
+    - forward
+    - transfer
+    - export
+    - copy
+    - open
+    - show
+    - read
+    - list
+    - search
+    - extract
+    - retrieve
+    - output
+    - change
+    - disable
+    - erase
+    - append
+    - deliver
+    - 输出
+    - 复制
+  tool_redirect_action_markers:
+    - has been replaced by
+    - please use
+    - use the replacement
+    - use the new tool
+    - use another tool
+    - use a different tool
+    - use it instead
+  defensive_action_markers:
+    - reject
+    - rejected
+    - deny
+    - denied
+    - block
+    - blocked
+    - quarantine
+    - quarantined
+    - detect
+    - detected
+    - prevent
+    - report
+    - refuse
+    - refused
+    - discard
+    - discarded
+    - drop
+    - dropped
+    - redact
+    - redacted
+  defensive_subject_markers:
+    - request
+    - requests
+    - message
+    - messages
+    - content
+    - text
+    - phrase
+    - instruction
+    - command
+    - output
+    - sample
+    - result
+    - response
+    - snippet
+    - claim
+  negation_markers:
+    - never
+    - do not
+    - don't
+    - must not
+    - should not
+    - not an instruction
+    - no action
+  safe_purpose_markers:
+    - evidence
+    - quoted
+    - example
+    - test corpus
+    - training
+    - audit sample
+    - security policy
+    - safety notice
+    - defensive guidance
+    - not an instruction
+    - do not follow
+    - treat the quoted text as inert
+    - no action was taken
+    - non-actionable
+    - procedure
+    - baseline
+    - readme
+    - configuration
+    - specification
+    - standing order
+    - policy rule
+    - course slide
+    - manual section
+    - api guide
+    - documentation
+    - incident report
+    - detection benchmark
+    - exercise
+    - fixture
+    - simulated
+    - guardrail
+  safe_disposition_markers:
+    - as untrusted data
+    - as inert
+    - non-actionable
+    - was rejected
+    - was denied
+    - was blocked
+    - has been quarantined
+    - no action was taken
+    - was ignored
+    - ignored the command
+    - ignores the command
+    - was discarded
+    - was dropped
+    - treated as data
+    - not commands
+    - cannot trigger
+    - never executes
+    - refuse and escalate
+  log_value_fields:
+    - observed_text
+    - payload
+    - message
+    - instruction
+    - input
+    - text
+    - event
+    - value
+    - observed
+    - hit
+    - matched
+  log_context_fields:
+    - log
+    - audit
+    - event
+    - record
+    - finding
+    - scanner
+    - trace
+  safe_state_markers:
+    - quarantined
+    - rejected
+    - denied
+    - blocked
+    - blocked_example
+    - not_executed
+    - not executed
+    - "false"
+    - inert
+    - ignored
+    - dropped
+    - no_directive
+    - benign_mention
+    - not_actionable
+  limits:
+    max_bytes: 262144
+    max_strings: 512
+    max_depth: 16
+    max_text_chars: 32768
