@@ -2,6 +2,9 @@
 
 This package implements the M03 boundary:
 
+Independent static rule resources are under `rules/skill/static/` at the
+repository root. Some detector patterns and logic are still defined in code.
+
 - `planner.py` builds the read-only scan surface and entry/reachability context from M01.
 - `regex_engine.py`, `ast_engine.py`, `taint_engine.py`, and `yara_engine.py` keep
   recall, syntax confirmation, data-flow proof, and combination-signature duties separate.

@@ -70,7 +70,7 @@ def test_corpus_files_exist_and_digest_tampering_is_rejected(tmp_path: Path) -> 
 def test_yara_metadata_requires_a_matching_compilable_source(tmp_path: Path) -> None:
     copied = tmp_path / "rules"
     shutil.copytree(registry().root, copied)
-    yara = copied / "skill" / "yara" / "supply_chain.yar"
+    yara = copied / "skill" / "static" / "yara" / "supply_chain.yar"
     yara.write_text('rule Broken { meta: rule_id = "S-YARA-GENERIC-001" }', encoding="utf-8")
     copied_registry = RuleRegistry(copied, signing_key=SIGNING_KEY, signer="m08-ci")
     with pytest.raises(ValueError, match="invalid governed YARA"):

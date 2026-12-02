@@ -43,7 +43,7 @@ from agentshield.agentguard.plans_v2.skill.detection.supply_chain_ir import (
     SupplyChainNodeKind,
 )
 
-_POLICY_PATH = BUILTIN_RULE_ROOT / "skill" / "dependency" / "registry-policy.json"
+_POLICY_PATH = BUILTIN_RULE_ROOT / "skill" / "static" / "dependency" / "registry-policy.json"
 _URL = re.compile(r"https?://[^\s'\"`<>)\]}]+", re.IGNORECASE)
 _PACKAGE_INSTALL = re.compile(
     r"\b(?:npm|pnpm|yarn|pip3?|uv)\b[^\r\n]{0,100}\b(?:install|add|sync)\b",

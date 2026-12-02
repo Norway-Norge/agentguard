@@ -148,7 +148,7 @@ class _HelperImpact:
 
 @lru_cache(maxsize=8)
 def _governed_regex_rule(rule_id: str) -> _GovernedRegexRule:
-    resource = BUILTIN_RULE_ROOT / "skill" / "regex" / "deterministic.yaml"
+    resource = BUILTIN_RULE_ROOT / "skill" / "static" / "regex" / "deterministic.yaml"
     document = yaml.safe_load(resource.read_text(encoding="utf-8"))
     if not isinstance(document, dict) or not isinstance(document.get("items"), list):
         raise ValueError("invalid governed Skill regex rule document")

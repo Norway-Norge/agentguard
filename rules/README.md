@@ -4,12 +4,12 @@ The YAML and YARA documents in this directory are data inputs to
 `governance.RuleRegistry`; they are not imported as Python modules and contain no
 cyber-range-specific targets.
 
-- `skill/regex/`, `skill/ast/`, `mcp/regex/`, `mcp/ast/`, and `mcp/protocol/`
+- `skill/static/regex/`, `skill/static/ast/`, `mcp/regex/`, `mcp/ast/`, and `mcp/protocol/`
   hold engine-specific strict rule metadata.
-- Both `skill/taint/` and `mcp/taint/` contain the complete
+- Both `skill/static/taint/` and `mcp/taint/` contain the complete
   Source/Sink/Transform/Guard/Sanitizer/Declassifier/Summary family plus a
   versioned risk matrix.
-- `skill/yara/` and `mcp/yara/` contain governed `.yar` sources with matching
+- `skill/static/yara/` and `mcp/yara/` contain governed `.yar` sources with matching
   metadata; loading fails when either side is missing or malformed.
 - `mcp/dynamic/` holds dynamic rule metadata and isolated Canary/rollback
   templates.

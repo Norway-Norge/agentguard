@@ -11,9 +11,9 @@ from agentshield.agentguard.tests.plans_v2.m08_helpers import NOW, bundle, candi
 def test_documented_rule_directory_is_physically_populated() -> None:
     root = registry().root
     assert (root / "common" / "schema" / "rule.schema.json").is_file()
-    assert list((root / "skill" / "regex").glob("*.yaml"))
-    assert list((root / "skill" / "ast").glob("*.yaml"))
-    assert list((root / "skill" / "yara").glob("*.yar"))
+    assert list((root / "skill" / "static" / "regex").glob("*.yaml"))
+    assert list((root / "skill" / "static" / "ast").glob("*.yaml"))
+    assert list((root / "skill" / "static" / "yara").glob("*.yar"))
     assert list((root / "mcp" / "regex").glob("*.yaml"))
     assert list((root / "mcp" / "ast").glob("*.yaml"))
     assert list((root / "mcp" / "yara").glob("*.yar"))
@@ -29,7 +29,7 @@ def test_documented_rule_directory_is_physically_populated() -> None:
         "summaries.yaml",
         "risk_matrix.yaml",
     }
-    assert {item.name for item in (root / "skill" / "taint").glob("*.yaml")} == expected_taint
+    assert {item.name for item in (root / "skill" / "static" / "taint").glob("*.yaml")} == expected_taint
     assert {item.name for item in (root / "mcp" / "taint").glob("*.yaml")} == expected_taint
     assert {item.name for item in (root / "scoring").glob("*.yaml")} == {
         "skill_v2.yaml",
