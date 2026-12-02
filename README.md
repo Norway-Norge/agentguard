@@ -24,7 +24,31 @@ AgentGuard 是面向 AI Agent 生态的安全检测项目，针对 Skill 和 MCP
 
 ## 运行环境
 
-前端要求 Node.js >= 22.12 和 npm >= 10。当前仓库没有包含 Python 依赖清单或安装配置；Python 代码使用 `agentshield.agentguard` 包路径，需要在提供该包路径及相应依赖的环境中运行。后端默认监听 `127.0.0.1:8081`，配置项使用 `AGENTGUARD_` 前缀，详见 [`config.py`](config.py)。
+后端使用 Python 3.12，前端要求 Node.js >= 22.12 和 npm >= 10。Python 代码使用 `agentshield.agentguard` 包路径，因此将仓库放在 `agentshield/agentguard` 下，并将 `agentshield` 的父目录加入 `PYTHONPATH`。例如：
+
+```bash
+mkdir -p agentshield
+git clone https://github.com/Norway-Norge/agentguard.git agentshield/agentguard
+cd agentshield/agentguard
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export PYTHONPATH="$(cd ../.. && pwd)"
+```
+
+Windows PowerShell：
+
+```powershell
+New-Item -ItemType Directory -Force agentshield
+git clone https://github.com/Norway-Norge/agentguard.git agentshield/agentguard
+Set-Location agentshield/agentguard
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:PYTHONPATH = (Resolve-Path ../..).Path
+```
+
+运行测试时安装 `python -m pip install -r requirements-dev.txt`。后端默认监听 `127.0.0.1:8081`，配置项使用 `AGENTGUARD_` 前缀，详见 [`config.py`](config.py)。
 
 在 Python 环境准备好后，可通过模块入口启动后端：
 
