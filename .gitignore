@@ -20,6 +20,7 @@ htmlcov/
 
 # Local runtime data and logs
 build/
+benchmarks/mcp_config_contract_v1/
 *.log
 *.db
 *.sqlite

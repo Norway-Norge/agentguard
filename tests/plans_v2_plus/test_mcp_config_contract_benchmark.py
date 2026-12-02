@@ -6,7 +6,6 @@ from collections import Counter
 from pathlib import Path
 
 from agentshield.agentguard.tools.run_mcp_config_contract_benchmark import (
-    DEFAULT_OUTPUT,
     SEED,
     build_cases,
     run,
@@ -70,35 +69,36 @@ def test_two_runs_are_byte_identical_and_metrics_are_perfect(tmp_path: Path) -> 
     assert first_result["metrics"]["miss_rate"] == 0.0
 
 
-def test_frozen_artifacts_match_regeneration_and_manifest_hashes(tmp_path: Path) -> None:
+def test_regenerated_artifacts_have_manifest_hashes(tmp_path: Path) -> None:
     regenerated = tmp_path / "regenerated"
     result = verify_reproducibility(regenerated)
 
-    assert _files(DEFAULT_OUTPUT) == _files(regenerated)
     assert result["reproducibility"]["runs"] == 2
     assert result["reproducibility"]["byte_identical"] is True
     assert result["reproducibility"]["metrics_identical"] is True
-    manifest = json.loads((DEFAULT_OUTPUT / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((regenerated / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["private_blind_labels_accessed"] is False
     assert manifest["real_gold_modified"] is False
     assert manifest["sample_specific_detection"] is False
     for name, expected in manifest["artifact_sha256"].items():
-        actual = hashlib.sha256((DEFAULT_OUTPUT / name).read_bytes()).hexdigest()
+        actual = hashlib.sha256((regenerated / name).read_bytes()).hexdigest()
         assert actual == expected
 
 
-def test_predictions_have_complete_ids_and_no_sample_specific_input() -> None:
+def test_predictions_have_complete_ids_and_no_sample_specific_input(tmp_path: Path) -> None:
+    output = tmp_path / "benchmark"
+    run(output)
     cases = {
         row["sample_id"]: row
         for row in map(
             json.loads,
-            (DEFAULT_OUTPUT / "cases.jsonl").read_text(encoding="utf-8").splitlines(),
+            (output / "cases.jsonl").read_text(encoding="utf-8").splitlines(),
         )
     }
     predictions = list(
         map(
             json.loads,
-            (DEFAULT_OUTPUT / "predictions.jsonl")
+            (output / "predictions.jsonl")
             .read_text(encoding="utf-8")
             .splitlines(),
         )
