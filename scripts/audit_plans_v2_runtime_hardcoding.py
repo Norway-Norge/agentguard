@@ -9,7 +9,7 @@ from loguru import logger
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_ROOTS = (
-    ROOT / "plans_v2",
+    ROOT / "security_pipeline",
     ROOT / "testfrontend" / "src",
 )
 TEXT_SUFFIXES = {".py", ".yaml", ".yml", ".json", ".ts", ".vue"}

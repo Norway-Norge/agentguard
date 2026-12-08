@@ -6,9 +6,9 @@ import pytest
 from pydantic import ValidationError
 
 from agentshield.agentguard.contracts.v1 import ReachabilityStatus, Severity, TaintLabel
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.evidence.models import RawAnalyzerFinding
-from agentshield.agentguard.plans_v2.skill.risk_gate import (
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.evidence.models import RawAnalyzerFinding
+from agentshield.agentguard.security_pipeline.skill.risk_gate import (
     BaselineEntry,
     ConfidenceCalculator,
     LlmReview,

@@ -6,14 +6,14 @@ import pytest
 from pydantic import ValidationError
 
 from agentshield.agentguard.contracts.v1 import FindingVerification, Severity
-from agentshield.agentguard.plans_v2.evidence import AdapterRegistry
-from agentshield.agentguard.plans_v2.evidence.adapters import normalize_evidence
-from agentshield.agentguard.plans_v2.evidence.enums import (
+from agentshield.agentguard.security_pipeline.evidence import AdapterRegistry
+from agentshield.agentguard.security_pipeline.evidence.adapters import normalize_evidence
+from agentshield.agentguard.security_pipeline.evidence.enums import (
     AnalysisCompleteness,
     AnalyzerEngine,
     NormalizationKind,
 )
-from agentshield.agentguard.plans_v2.evidence.models import OriginalLocation
+from agentshield.agentguard.security_pipeline.evidence.models import OriginalLocation
 from agentshield.agentguard.tests.plans_v2.m02_helpers import make_raw
 
 

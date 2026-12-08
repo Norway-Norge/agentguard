@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from agentshield.agentguard.plans_v2.common.enums import TaintState
-from agentshield.agentguard.plans_v2.governance.calibration import CalibrationService
-from agentshield.agentguard.plans_v2.governance.models import ReleaseStage, RuleKind
-from agentshield.agentguard.plans_v2.governance.release import ReleaseGovernance
-from agentshield.agentguard.plans_v2.governance.workflow import RuleDevelopmentGate
+from agentshield.agentguard.security_pipeline.common.enums import TaintState
+from agentshield.agentguard.security_pipeline.governance.calibration import CalibrationService
+from agentshield.agentguard.security_pipeline.governance.models import ReleaseStage, RuleKind
+from agentshield.agentguard.security_pipeline.governance.release import ReleaseGovernance
+from agentshield.agentguard.security_pipeline.governance.workflow import RuleDevelopmentGate
 from agentshield.agentguard.tests.plans_v2.m08_helpers import NOW, bundle, candidate, passing_metrics, registry
 
 

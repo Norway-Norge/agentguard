@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.mcp.source_detection import McpSourceDetectionService
-from agentshield.agentguard.plans_v2.skill.detection import SkillDetectionService
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.mcp.source_detection import McpSourceDetectionService
+from agentshield.agentguard.security_pipeline.skill.detection import SkillDetectionService
 
 
 def test_skill_static_pipeline_scans_an_isolated_skill(tmp_path: Path) -> None:

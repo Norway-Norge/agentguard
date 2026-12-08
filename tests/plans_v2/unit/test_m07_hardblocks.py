@@ -3,8 +3,8 @@ from __future__ import annotations
 import pytest
 
 from agentshield.agentguard.contracts.v1 import TaintLabel
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, OracleStatus
-from agentshield.agentguard.plans_v2.mcp.risk_gate import (
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, OracleStatus
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import (
     McpHardBlockCode,
     McpRiskGateService,
 )

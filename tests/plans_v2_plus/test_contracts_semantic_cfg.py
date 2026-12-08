@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.common.contracts import InstructionFlowContract
-from agentshield.agentguard.plans_v2.common.enums import (
+from agentshield.agentguard.security_pipeline.common.contracts import InstructionFlowContract
+from agentshield.agentguard.security_pipeline.common.enums import (
     AnalysisStatus,
     CapabilityStatus,
     ExecutionProof,
@@ -16,14 +16,14 @@ from agentshield.agentguard.plans_v2.common.enums import (
     PathReachability,
     ProofLevel,
 )
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.evidence.fusion_plus import PlusEvidenceFusionService
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.skill.detection import SkillDetectionService
-from agentshield.agentguard.plans_v2.skill.detection.control_flow import PythonControlFlowProvider
-from agentshield.agentguard.plans_v2.skill.risk_gate import SkillRiskGateService
-from agentshield.agentguard.plans_v2.skill.risk_gate.models import InstallRecommendation
-from agentshield.agentguard.plans_v2.skill.semantic_detection.segmentation import (
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.evidence.fusion_plus import PlusEvidenceFusionService
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.skill.detection import SkillDetectionService
+from agentshield.agentguard.security_pipeline.skill.detection.control_flow import PythonControlFlowProvider
+from agentshield.agentguard.security_pipeline.skill.risk_gate import SkillRiskGateService
+from agentshield.agentguard.security_pipeline.skill.risk_gate.models import InstallRecommendation
+from agentshield.agentguard.security_pipeline.skill.semantic_detection.segmentation import (
     SegmentRole,
     segment_markdown,
 )
@@ -412,7 +412,7 @@ def test_p01_python_json_and_typescript_analysis_enums_stay_aligned() -> None:
     schema = json.loads(
         (
             package_root
-            / "plans_v2"
+            / "security_pipeline"
             / "common"
             / "contracts"
             / "schema"

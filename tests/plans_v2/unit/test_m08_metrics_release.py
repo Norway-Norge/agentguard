@@ -4,14 +4,14 @@ from datetime import timedelta
 
 import pytest
 
-from agentshield.agentguard.plans_v2.governance.metrics import AcceptanceMetricGate
-from agentshield.agentguard.plans_v2.governance.models import (
+from agentshield.agentguard.security_pipeline.governance.metrics import AcceptanceMetricGate
+from agentshield.agentguard.security_pipeline.governance.models import (
     MetricObservation,
     PerformanceObservation,
     ReleaseStage,
     ReproducibilityObservation,
 )
-from agentshield.agentguard.plans_v2.governance.release import ReleaseGovernance
+from agentshield.agentguard.security_pipeline.governance.release import ReleaseGovernance
 from agentshield.agentguard.tests.plans_v2.m08_helpers import NOW, candidate, passing_metrics, registry
 
 

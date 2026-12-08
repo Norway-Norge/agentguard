@@ -7,15 +7,15 @@ from time import perf_counter
 import pytest
 
 from agentshield.agentguard.contracts.v1 import Severity
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.skill.detection import (
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.skill.detection import (
     REGEX_RULES,
     SkillAstAnalyzer,
     SkillDetectionService,
     SkillRegexAnalyzer,
     SkillScanPlanner,
 )
-from agentshield.agentguard.plans_v2.skill.detection.models import ReachabilityKind
+from agentshield.agentguard.security_pipeline.skill.detection.models import ReachabilityKind
 from agentshield.agentguard.tests.plans_v2.m03_helpers import prepare_skill
 
 

@@ -4,11 +4,11 @@ import pytest
 from pydantic import ValidationError
 
 from agentshield.agentguard.contracts.v1 import Severity, TaintLabel
-from agentshield.agentguard.plans_v2.common.contracts import TaintStep
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind
-from agentshield.agentguard.plans_v2.evidence import AdapterRegistry
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, OracleStatus
-from agentshield.agentguard.plans_v2.evidence.models import (
+from agentshield.agentguard.security_pipeline.common.contracts import TaintStep
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind
+from agentshield.agentguard.security_pipeline.evidence import AdapterRegistry
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, OracleStatus
+from agentshield.agentguard.security_pipeline.evidence.models import (
     AttackPath,
     DynamicEvidence,
     Finding,

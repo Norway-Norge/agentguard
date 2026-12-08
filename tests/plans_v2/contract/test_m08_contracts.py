@@ -3,8 +3,8 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.common.enums import TaintState
-from agentshield.agentguard.plans_v2.governance.models import (
+from agentshield.agentguard.security_pipeline.common.enums import TaintState
+from agentshield.agentguard.security_pipeline.governance.models import (
     RuleKind,
     ScoringPolicy,
     TreatmentSemantics,

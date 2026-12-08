@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from agentshield.agentguard.plans_v2.skill.risk_gate import (
+from agentshield.agentguard.security_pipeline.skill.risk_gate import (
     InstallRecommendation,
     RiskLevel,
     SkillRiskGateService,

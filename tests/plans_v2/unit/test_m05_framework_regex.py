@@ -3,10 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from agentshield.agentguard.contracts.v1 import Severity
-from agentshield.agentguard.plans_v2.common.enums import TaintState
-from agentshield.agentguard.plans_v2.input_context.models import McpObjectKind, ResolutionStatus
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import DriftType
-from agentshield.agentguard.plans_v2.mcp.source_detection import (
+from agentshield.agentguard.security_pipeline.common.enums import TaintState
+from agentshield.agentguard.security_pipeline.input_context.models import McpObjectKind, ResolutionStatus
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import DriftType
+from agentshield.agentguard.security_pipeline.mcp.source_detection import (
     DynamicTestKind,
     FrameworkSignatureSummary,
     McpSourceDetectionService,
@@ -18,8 +18,8 @@ from agentshield.agentguard.tests.plans_v2.m05_helpers import make_mcp_context, 
 def test_fastmcp_objects_handlers_locations_and_schema_are_preserved(
     tmp_path: Path, mcp_source: Path
 ) -> None:
-    from agentshield.agentguard.plans_v2.common.enums import TargetType
-    from agentshield.agentguard.plans_v2.input_context import InputContextService
+    from agentshield.agentguard.security_pipeline.common.enums import TargetType
+    from agentshield.agentguard.security_pipeline.input_context import InputContextService
 
     context = InputContextService().prepare_local(
         mcp_source,

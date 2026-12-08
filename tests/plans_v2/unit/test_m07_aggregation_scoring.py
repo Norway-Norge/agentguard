@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from agentshield.agentguard.contracts.v1 import TaintLabel
-from agentshield.agentguard.plans_v2.common.enums import TaintState
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, OracleStatus
-from agentshield.agentguard.plans_v2.mcp.risk_gate import McpRiskGateService
+from agentshield.agentguard.security_pipeline.common.enums import TaintState
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, OracleStatus
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import McpRiskGateService
 from agentshield.agentguard.tests.plans_v2.m07_helpers import make_mcp_raw, mcp_cluster_result
 
 

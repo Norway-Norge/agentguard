@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.agentguard.plans_v2.mcp.risk_gate import ConnectionRecommendation, McpRiskGateService
-from agentshield.agentguard.plans_v2.mcp.source_detection import McpSourceDetectionService
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import ConnectionRecommendation, McpRiskGateService
+from agentshield.agentguard.security_pipeline.mcp.source_detection import McpSourceDetectionService
 from agentshield.agentguard.tests.plans_v2.m05_helpers import python_context
 
 RULE_ID = "M-PROTO-ENDPOINT-SHELL-001"

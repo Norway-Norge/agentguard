@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.evidence.models import Finding
-from agentshield.agentguard.plans_v2.skill.detection import SkillDetectionService
+from agentshield.agentguard.security_pipeline.evidence.models import Finding
+from agentshield.agentguard.security_pipeline.skill.detection import SkillDetectionService
 from agentshield.agentguard.tests.plans_v2.m03_helpers import prepare_skill
 
 

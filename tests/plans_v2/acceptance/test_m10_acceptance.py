@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.acceptance import MetricId, ReleaseOutcome
-from agentshield.agentguard.plans_v2.acceptance.models import MvpArea
-from agentshield.agentguard.plans_v2.common.enums import ModuleId, TaintState
-from agentshield.agentguard.plans_v2.governance.models import ReleaseStage
-from agentshield.agentguard.plans_v2.platform.application import PolicyGate
-from agentshield.agentguard.plans_v2.platform.reporting import ReportGenerator
+from agentshield.agentguard.security_pipeline.acceptance import MetricId, ReleaseOutcome
+from agentshield.agentguard.security_pipeline.acceptance.models import MvpArea
+from agentshield.agentguard.security_pipeline.common.enums import ModuleId, TaintState
+from agentshield.agentguard.security_pipeline.governance.models import ReleaseStage
+from agentshield.agentguard.security_pipeline.platform.application import PolicyGate
+from agentshield.agentguard.security_pipeline.platform.reporting import ReportGenerator
 from agentshield.agentguard.tests.plans_v2.m09_helpers import skill_result
 from agentshield.agentguard.tests.plans_v2.m10_helpers import passing_acceptance
 
@@ -85,7 +85,7 @@ def test_security_boundaries_and_full_traceability_pass() -> None:
 def test_acceptance_tree_contains_no_placeholder_scaffolds() -> None:
     root = (
         Path(__file__).parents[3]
-        / "plans_v2"
+        / "security_pipeline"
         / "acceptance"
     )
     assert not list(root.rglob(".gitkeep"))

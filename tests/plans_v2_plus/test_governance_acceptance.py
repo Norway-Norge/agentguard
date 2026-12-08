@@ -6,13 +6,13 @@ from pathlib import Path
 
 import yaml
 
-from agentshield.agentguard.plans_v2.governance.corpus import PairwiseCorpusGenerator
-from agentshield.agentguard.plans_v2.governance.models import HoldoutReceipt
-from agentshield.agentguard.plans_v2.governance.release import HoldoutReleaseGate
-from agentshield.agentguard.plans_v2.governance.semantic import (
+from agentshield.agentguard.security_pipeline.governance.corpus import PairwiseCorpusGenerator
+from agentshield.agentguard.security_pipeline.governance.models import HoldoutReceipt
+from agentshield.agentguard.security_pipeline.governance.release import HoldoutReleaseGate
+from agentshield.agentguard.security_pipeline.governance.semantic import (
     SemanticRuleRegistry,
 )
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT
 
 
 def test_p09_rule_packs_are_real_and_have_no_identity_features() -> None:
@@ -115,9 +115,9 @@ unexpected_override: true
 def test_p09_plus_production_logic_has_no_corpus_identity_feature_branch() -> None:
     package_root = Path(__file__).resolve().parents[2]
     roots = (
-        package_root / "plans_v2" / "skill" / "semantic_detection",
-        package_root / "plans_v2" / "evidence" / "fusion_plus.py",
-        package_root / "plans_v2" / "skill" / "risk_gate" / "semantic_policy.py",
+        package_root / "security_pipeline" / "skill" / "semantic_detection",
+        package_root / "security_pipeline" / "evidence" / "fusion_plus.py",
+        package_root / "security_pipeline" / "skill" / "risk_gate" / "semantic_policy.py",
     )
     forbidden = ("fixture_id", "case_id", "defect_id", "corpus_group")
     sources = "\n".join(

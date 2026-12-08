@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 
 from agentshield.agentguard.contracts.v1 import FindingVerification, ReachabilityStatus
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, EvidenceTier
-from agentshield.agentguard.plans_v2.evidence.promotion import FindingPromotionService
-from agentshield.agentguard.plans_v2.evidence.service import EvidenceService
-from agentshield.agentguard.plans_v2.mcp.source_detection import McpSourceDetectionService
-from agentshield.agentguard.plans_v2.rules.staged import (
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, EvidenceTier
+from agentshield.agentguard.security_pipeline.evidence.promotion import FindingPromotionService
+from agentshield.agentguard.security_pipeline.evidence.service import EvidenceService
+from agentshield.agentguard.security_pipeline.mcp.source_detection import McpSourceDetectionService
+from agentshield.agentguard.security_pipeline.rules.staged import (
     StagedRulePolicy,
     StagedRuleRegistry,
     built_in_staged_registry,

@@ -7,12 +7,12 @@ from typing import Any
 
 from fastapi import FastAPI
 
-from agentshield.agentguard.plans_v2.common.dependencies import MODULES
-from agentshield.agentguard.plans_v2.common.enums import ImplementationStatus, ModuleId
-from agentshield.agentguard.plans_v2.platform.api import create_router
-from agentshield.agentguard.plans_v2.platform.application.service import ScanApplicationService
-from agentshield.agentguard.plans_v2.platform.models import QueueName, ScanTask, StoredScanResult
-from agentshield.agentguard.plans_v2.platform.storage import InMemoryPlatformRepository
+from agentshield.agentguard.security_pipeline.common.dependencies import MODULES
+from agentshield.agentguard.security_pipeline.common.enums import ImplementationStatus, ModuleId
+from agentshield.agentguard.security_pipeline.platform.api import create_router
+from agentshield.agentguard.security_pipeline.platform.application.service import ScanApplicationService
+from agentshield.agentguard.security_pipeline.platform.models import QueueName, ScanTask, StoredScanResult
+from agentshield.agentguard.security_pipeline.platform.storage import InMemoryPlatformRepository
 from agentshield.agentguard.tests.plans_v2.m09_helpers import skill_result
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[3]
@@ -24,7 +24,7 @@ class AcceptanceExecutor:
 
 
 def _service() -> ScanApplicationService:
-    from agentshield.agentguard.plans_v2.platform.security import AuthorizationRegistry
+    from agentshield.agentguard.security_pipeline.platform.security import AuthorizationRegistry
 
     return ScanApplicationService(
         repository=InMemoryPlatformRepository(),
@@ -40,7 +40,7 @@ def test_m09_and_m10_are_registered_complete() -> None:
 
 
 def test_m09_physical_deliverables_exist_without_placeholder_scaffolds() -> None:
-    root = PACKAGE_ROOT / "plans_v2" / "platform"
+    root = PACKAGE_ROOT / "security_pipeline" / "platform"
     required = {
         root / "api/router.py",
         root / "api/schemas.py",
@@ -75,13 +75,13 @@ def test_openapi_contains_every_required_scan_query_report_and_approval_route() 
 
 
 def test_api_layer_does_not_import_detection_scoring_or_database_implementation() -> None:
-    api_root = PACKAGE_ROOT / "plans_v2" / "platform" / "api"
+    api_root = PACKAGE_ROOT / "security_pipeline" / "platform" / "api"
     forbidden = {
-        "agentshield.agentguard.plans_v2.skill.detection",
-        "agentshield.agentguard.plans_v2.skill.risk_gate",
-        "agentshield.agentguard.plans_v2.mcp.source_detection",
-        "agentshield.agentguard.plans_v2.mcp.dynamic_detection",
-        "agentshield.agentguard.plans_v2.mcp.risk_gate",
+        "agentshield.agentguard.security_pipeline.skill.detection",
+        "agentshield.agentguard.security_pipeline.skill.risk_gate",
+        "agentshield.agentguard.security_pipeline.mcp.source_detection",
+        "agentshield.agentguard.security_pipeline.mcp.dynamic_detection",
+        "agentshield.agentguard.security_pipeline.mcp.risk_gate",
         "sqlite3",
     }
     imports: set[str] = set()
@@ -101,9 +101,9 @@ def test_api_layer_does_not_import_detection_scoring_or_database_implementation(
 
 def test_engines_do_not_depend_on_platform_api_or_storage() -> None:
     roots = (
-        PACKAGE_ROOT / "plans_v2" / "skill" / "detection",
-        PACKAGE_ROOT / "plans_v2" / "mcp" / "source_detection",
-        PACKAGE_ROOT / "plans_v2" / "mcp" / "dynamic_detection",
+        PACKAGE_ROOT / "security_pipeline" / "skill" / "detection",
+        PACKAGE_ROOT / "security_pipeline" / "mcp" / "source_detection",
+        PACKAGE_ROOT / "security_pipeline" / "mcp" / "dynamic_detection",
     )
     source = "\n".join(
         path.read_text(encoding="utf-8") for root in roots for path in root.glob("*.py")
@@ -113,12 +113,12 @@ def test_engines_do_not_depend_on_platform_api_or_storage() -> None:
 
 
 def test_report_schema_covers_every_canonical_report_property() -> None:
-    from agentshield.agentguard.plans_v2.platform.models import ScanReport
+    from agentshield.agentguard.security_pipeline.platform.models import ScanReport
 
     schema = json.loads(
         (
             PACKAGE_ROOT
-            / "plans_v2"
+            / "security_pipeline"
             / "platform"
             / "reporting"
             / "schema"
@@ -131,7 +131,7 @@ def test_report_schema_covers_every_canonical_report_property() -> None:
 
 
 def test_static_and_dynamic_execution_profiles_are_permission_separated() -> None:
-    from agentshield.agentguard.plans_v2.platform.application.queues import (
+    from agentshield.agentguard.security_pipeline.platform.application.queues import (
         DYNAMIC_WORKER,
         STATIC_WORKER,
     )
@@ -145,7 +145,7 @@ def test_static_and_dynamic_execution_profiles_are_permission_separated() -> Non
 
 
 def test_permission_retention_and_redaction_policies_are_documented() -> None:
-    content = (PACKAGE_ROOT / "plans_v2" / "platform" / "README.md").read_text(
+    content = (PACKAGE_ROOT / "security_pipeline" / "platform" / "README.md").read_text(
         encoding="utf-8"
     )
     for role in (

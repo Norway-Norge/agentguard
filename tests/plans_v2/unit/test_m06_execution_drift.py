@@ -1,17 +1,17 @@
 from __future__ import annotations
 
 from agentshield.agentguard.contracts.v1 import FindingVerification
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
-from agentshield.agentguard.plans_v2.evidence import AdapterRegistry
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, OracleStatus
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
+from agentshield.agentguard.security_pipeline.evidence import AdapterRegistry
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, OracleStatus
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import (
     DynamicMcpDetectionService,
     DynamicScanBudget,
     DynamicTestCategory,
     ExecutionAuthorization,
     ScanTermination,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection import DynamicTestCandidate, DynamicTestKind
+from agentshield.agentguard.security_pipeline.mcp.source_detection import DynamicTestCandidate, DynamicTestKind
 from agentshield.agentguard.tests.plans_v2.m02_helpers import make_raw, make_taint_path
 from agentshield.agentguard.tests.plans_v2.m06_helpers import (
     FakeDynamicTransport,

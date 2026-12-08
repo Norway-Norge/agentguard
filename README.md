@@ -15,7 +15,7 @@ AgentGuard 是面向 AI Agent 生态的安全检测项目，针对 Skill 和 MCP
 | 路径 | 内容 |
 | --- | --- |
 | `detection_core/` | 检测 API、命令行入口和资产风险评估 |
-| `plans_v2/` | 输入处理、检测、动态运行、证据融合、风险门控和平台服务 |
+| `security_pipeline/` | 输入处理、检测、动态运行、证据融合、风险门控和平台服务 |
 | `rules/` | 检测规则、评分配置及规则校验数据 |
 | `deploy/dynamic/` | 动态检测容器和探针 |
 | `testfrontend/` | Vue 3 检测界面 |
@@ -106,8 +106,8 @@ npm run dev
 
 ## 更多文档
 
-- [模块说明](plans_v2/README.md)
+- [模块说明](security_pipeline/README.md)
 - [规则包](rules/README.md)
-- [平台接口与权限](plans_v2/platform/README.md)
-- [Skill 检测](plans_v2/skill/detection/README.md)
-- [MCP 动态检测](plans_v2/mcp/dynamic_detection/README.md)
+- [平台接口与权限](security_pipeline/platform/README.md)
+- [Skill 检测](security_pipeline/skill/detection/README.md)
+- [MCP 动态检测](security_pipeline/mcp/dynamic_detection/README.md)

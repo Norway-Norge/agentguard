@@ -22,8 +22,8 @@ from agentshield.agentguard.detection_core.evaluation.service import (
     render_csv,
     render_markdown,
 )
-from agentshield.agentguard.plans_v2.platform.api.router import ActorDependency
-from agentshield.agentguard.plans_v2.platform.models import Actor, Role
+from agentshield.agentguard.security_pipeline.platform.api.router import ActorDependency
+from agentshield.agentguard.security_pipeline.platform.models import Actor, Role
 
 
 def create_evaluation_router(

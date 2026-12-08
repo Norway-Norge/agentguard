@@ -7,21 +7,21 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.dependencies import ContainerDependencyBuilder
-from agentshield.agentguard.plans_v2.dynamic_runtime.entrypoint import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.dependencies import ContainerDependencyBuilder
+from agentshield.agentguard.security_pipeline.dynamic_runtime.entrypoint import (
     ExecutionContractKind,
     resolve_entrypoint,
     resolve_execution_contract,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import DynamicExecutionMode
-from agentshield.agentguard.plans_v2.dynamic_runtime.sandbox import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import DynamicExecutionMode
+from agentshield.agentguard.security_pipeline.dynamic_runtime.sandbox import (
     DockerSandboxPolicy,
     StructuredEntrypoint,
     build_python_adapter_run_command,
     build_python_asgi_introspection_command,
     build_python_asgi_run_command,
 )
-from agentshield.agentguard.plans_v2.input_context.hashing import stable_directory_hash
+from agentshield.agentguard.security_pipeline.input_context.hashing import stable_directory_hash
 
 
 def test_missing_manifest_uses_verified_import_inference_contract(tmp_path: Path) -> None:

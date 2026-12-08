@@ -22,10 +22,10 @@ from agentshield.agentguard.detection_core.evaluation.models import (
     EvaluationRun,
     EvaluationStatus,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import DynamicJob, DynamicJobStatus
-from agentshield.agentguard.plans_v2.mcp.source_detection.models import DynamicTestCandidate
-from agentshield.agentguard.plans_v2.platform.models import ScanReport, ScanTask
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import DynamicJob, DynamicJobStatus
+from agentshield.agentguard.security_pipeline.mcp.source_detection.models import DynamicTestCandidate
+from agentshield.agentguard.security_pipeline.platform.models import ScanReport, ScanTask
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.models import (
     SkillDynamicCandidate,
     SkillDynamicNeed,
 )

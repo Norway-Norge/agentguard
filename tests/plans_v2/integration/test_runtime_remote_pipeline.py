@@ -7,15 +7,15 @@ import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection.http_transport import (
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection.http_transport import (
     HttpDynamicMcpTransport,
 )
-from agentshield.agentguard.plans_v2.platform.api import create_router
-from agentshield.agentguard.plans_v2.platform.application import ScanApplicationService
-from agentshield.agentguard.plans_v2.platform.executors import DynamicScanExecutor
-from agentshield.agentguard.plans_v2.platform.security import AuthorizationRegistry
-from agentshield.agentguard.plans_v2.platform.storage import InMemoryPlatformRepository
+from agentshield.agentguard.security_pipeline.platform.api import create_router
+from agentshield.agentguard.security_pipeline.platform.application import ScanApplicationService
+from agentshield.agentguard.security_pipeline.platform.executors import DynamicScanExecutor
+from agentshield.agentguard.security_pipeline.platform.security import AuthorizationRegistry
+from agentshield.agentguard.security_pipeline.platform.storage import InMemoryPlatformRepository
 
 
 def _mcp_handler(request: httpx.Request) -> httpx.Response:

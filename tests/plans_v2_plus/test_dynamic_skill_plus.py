@@ -11,32 +11,32 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import DynamicJobStatus
-from agentshield.agentguard.plans_v2.platform.runtime import build_plans_v2_runtime
-from agentshield.agentguard.plans_v2.skill.detection.content_security import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import DynamicJobStatus
+from agentshield.agentguard.security_pipeline.platform.runtime import build_plans_v2_runtime
+from agentshield.agentguard.security_pipeline.skill.detection.content_security import (
     ContentCarrierType,
     ContentNormalizationError,
     ContentNormalizer,
     ExternalContentGateway,
     GatewayResponse,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.action_contract import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.action_contract import (
     build_skill_action_contract,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.code_probe import SkillCodeProbe
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.model_gateway import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.code_probe import SkillCodeProbe
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.model_gateway import (
     AgentModelResponse,
     AgentToolRequest,
     FakeAgentModelGateway,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.models import (
     SkillCandidateKind,
     SkillDynamicCandidate,
     SkillDynamicNeed,
     SkillExecutionMode,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.oracle import SkillCompositeOracle
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.worker import SkillDynamicWorker
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.oracle import SkillCompositeOracle
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.worker import SkillDynamicWorker
 
 
 def _headers() -> dict[str, str]:
@@ -642,7 +642,7 @@ def test_code_probe_keeps_a_bounded_background_observation_window(
         return subprocess.CompletedProcess(args, 0, "normal foreground response", "")
 
     monkeypatch.setattr(
-        "agentshield.agentguard.plans_v2.skill.dynamic_detection.code_probe._run",
+        "agentshield.agentguard.security_pipeline.skill.dynamic_detection.code_probe._run",
         fake_run,
     )
     result = SkillCodeProbe().run(

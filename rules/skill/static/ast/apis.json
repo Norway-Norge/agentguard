@@ -1,0 +1,43 @@
+{
+  "command_execution": [
+    "os.system",
+    "subprocess.Popen",
+    "subprocess.call",
+    "subprocess.check_call",
+    "subprocess.check_output",
+    "subprocess.run"
+  ],
+  "code_execution": [
+    "builtins.eval",
+    "builtins.exec",
+    "compile",
+    "eval",
+    "exec"
+  ],
+  "deserialization": [
+    "marshal.loads",
+    "pickle.load",
+    "pickle.loads",
+    "yaml.load"
+  ],
+  "dynamic_import": [
+    "__import__",
+    "importlib.import_module"
+  ],
+  "network_requests": [
+    "httpx.get",
+    "httpx.post",
+    "requests.get",
+    "requests.post"
+  ],
+  "environment_read": [
+    "os.environ.get",
+    "os.getenv"
+  ],
+  "obfuscated_execution": [
+    "builtins.eval",
+    "builtins.exec",
+    "eval",
+    "exec"
+  ]
+}

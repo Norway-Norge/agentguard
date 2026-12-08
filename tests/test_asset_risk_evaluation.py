@@ -26,7 +26,7 @@ from agentshield.agentguard.detection_core.evaluation.service import (
     render_markdown,
 )
 from agentshield.agentguard.detection_core.evaluation.storage import SQLiteEvaluationRepository
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import DynamicJobStatus
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import DynamicJobStatus
 
 
 def _asset(

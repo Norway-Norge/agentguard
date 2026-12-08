@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.mcp.risk_gate import (
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import (
     ConnectionRecommendation,
     McpRiskDecision,
     McpScoringConfig,

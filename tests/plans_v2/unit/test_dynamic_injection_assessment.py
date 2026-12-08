@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.injection_assessment import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.injection_assessment import (
     InjectionVerdict,
     McpOutputInjectionAssessor,
 )

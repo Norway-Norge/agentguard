@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.input_context.models import FileRole, SkillInputNormalization
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.input_context.models import FileRole, SkillInputNormalization
 
 
 def test_asset_inventory_is_stable_and_paths_are_relative(

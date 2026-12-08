@@ -3,10 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.common.dependencies import MODULES
-from agentshield.agentguard.plans_v2.common.enums import ImplementationStatus, ModuleId
-from agentshield.agentguard.plans_v2.evidence import AdapterRegistry, EvidenceService
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.common.dependencies import MODULES
+from agentshield.agentguard.security_pipeline.common.enums import ImplementationStatus, ModuleId
+from agentshield.agentguard.security_pipeline.evidence import AdapterRegistry, EvidenceService
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
 from agentshield.agentguard.tests.plans_v2.m02_helpers import make_raw
 
 

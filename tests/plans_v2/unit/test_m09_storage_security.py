@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.agentguard.plans_v2.platform.models import AuditAction
-from agentshield.agentguard.plans_v2.platform.reporting import ReportGenerator
-from agentshield.agentguard.plans_v2.platform.security import (
+from agentshield.agentguard.security_pipeline.platform.models import AuditAction
+from agentshield.agentguard.security_pipeline.platform.reporting import ReportGenerator
+from agentshield.agentguard.security_pipeline.platform.security import (
     RetentionPolicy,
     build_audit_event,
     contains_plaintext_secret,
@@ -17,7 +17,7 @@ from agentshield.agentguard.plans_v2.platform.security import (
     sanitize_finding,
     verify_audit_chain,
 )
-from agentshield.agentguard.plans_v2.platform.storage import (
+from agentshield.agentguard.security_pipeline.platform.storage import (
     InMemoryPlatformRepository,
     SQLitePlatformRepository,
 )

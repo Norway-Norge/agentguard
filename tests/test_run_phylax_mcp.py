@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from agentshield.agentguard.plans_v2.evidence.models import SourceSymbolKind, SourceSymbolRole
+from agentshield.agentguard.security_pipeline.evidence.models import SourceSymbolKind, SourceSymbolRole
 from agentshield.agentguard.tools.run_phylax_mcp import _malicious_names
 
 

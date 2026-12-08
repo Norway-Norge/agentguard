@@ -8,15 +8,15 @@ from agentshield.agentguard.contracts.v1 import (
     SourceTrust,
     TaintLabel,
 )
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
-from agentshield.agentguard.plans_v2.evidence import (
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
+from agentshield.agentguard.security_pipeline.evidence import (
     AdapterRegistry,
     DriftDetector,
     EvidenceService,
     StaticDynamicCorrelator,
 )
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, EvidenceOrigin, OracleStatus
-from agentshield.agentguard.plans_v2.evidence.models import DynamicObservation, ToolSnapshot
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, EvidenceOrigin, OracleStatus
+from agentshield.agentguard.security_pipeline.evidence.models import DynamicObservation, ToolSnapshot
 from agentshield.agentguard.tests.plans_v2.m02_helpers import TARGET_HASH, make_raw, make_taint_path
 
 NOW = datetime(2026, 7, 20, tzinfo=UTC)

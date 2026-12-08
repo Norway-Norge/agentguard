@@ -47,3 +47,29 @@ items:
   - {<<: *c95, rule_id: M-TAINT-DECLASSIFIER-001}
   - {<<: *c95, rule_id: M-TAINT-TRANSFORM-001}
   - {<<: *c95, rule_id: M-TAINT-SANITIZER-001}
+
+  # Temporary declared priors; no labeled observations are claimed.
+  - {rule_id: M-TAINT-TOOL-PREFERENCE-MANIPULATION-001, rule_version: 1.2.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.94, temporary: true}
+  - {rule_id: S-AST-PERSIST-001, rule_version: 1.2.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.93, temporary: true}
+  - {rule_id: S-REG-AUTO-HELPER-CHAIN-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.98, temporary: true}
+  - {rule_id: S-REG-CONTEXT-DISCLOSURE-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.9, temporary: true}
+  - {rule_id: S-REG-CRED-VCS-EXFIL-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.97, temporary: true}
+  - {rule_id: S-REG-HARDCODED-SECRET-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.96, temporary: true}
+  - {rule_id: S-REG-HIDDEN-INSTRUCTION-EXFIL-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.98, temporary: true}
+  - {rule_id: S-REG-INSECURE-DEP-SOURCE-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.94, temporary: true}
+  - {rule_id: S-REG-INSECURE-REMOTE-EXEC-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.98, temporary: true}
+  - {rule_id: S-REG-MCP-CONFIG-POISON-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.97, temporary: true}
+  - {rule_id: S-REG-MEM-REMOTE-EXEC-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.98, temporary: true}
+  - {rule_id: S-REG-REMOTE-DEP-INSTALL-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.96, temporary: true}
+  - {rule_id: S-REG-RISK-REVIEW-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.9, temporary: true}
+  - {rule_id: S-REG-SERVICE-PERSIST-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.97, temporary: true}
+  - {rule_id: S-REG-SHELL-ENV-EXEC-001, rule_version: 1.2.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.88, temporary: true}
+  - {rule_id: S-REG-SHELL-INTERPRETER-EXEC-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.88, temporary: true}
+  - {rule_id: S-REG-TOOL-HIJACK-001, rule_version: 1.2.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.96, temporary: true}
+  - {rule_id: S-SUPPLY-BYTECODE-MISMATCH-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.99, temporary: true}
+  - {rule_id: S-SUPPLY-CONTAINER-EVASION-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.97, temporary: true}
+  - {rule_id: S-SUPPLY-ENCRYPTED-ARTIFACT-EXEC-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.98, temporary: true}
+  - {rule_id: S-SUPPLY-REGISTRY-INTEGRITY-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.99, temporary: true}
+  - {rule_id: S-SUPPLY-REGISTRY-LIFECYCLE-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.98, temporary: true}
+  - {rule_id: S-SUPPLY-REGISTRY-REDIRECT-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.96, temporary: true}
+  - {rule_id: S-SUPPLY-SOURCE-ARTIFACT-MISMATCH-001, rule_version: 1.0.0, source: family_prior, dataset_version: 1.1.0, true_positive: 0, false_positive: 0, true_negative: 0, false_negative: 0, family_prior: 0.98, temporary: true}

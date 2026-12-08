@@ -3,16 +3,16 @@ from __future__ import annotations
 from pathlib import Path
 
 from agentshield.agentguard.contracts.v1 import Severity, TaintLabel
-from agentshield.agentguard.plans_v2.common.enums import TaintState, TaintStepKind
-from agentshield.agentguard.plans_v2.mcp.risk_gate import ConnectionRecommendation, McpRiskGateService
-from agentshield.agentguard.plans_v2.mcp.source_detection import (
+from agentshield.agentguard.security_pipeline.common.enums import TaintState, TaintStepKind
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import ConnectionRecommendation, McpRiskGateService
+from agentshield.agentguard.security_pipeline.mcp.source_detection import (
     MCP_TREATMENT_RULES,
     AnalysisBudget,
     McpSourceDetectionService,
     McpTaintAnalyzer,
     treatment_step,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection.models import McpStaticScanResult
+from agentshield.agentguard.security_pipeline.mcp.source_detection.models import McpStaticScanResult
 from agentshield.agentguard.tests.plans_v2.m05_helpers import make_mcp_context, python_context
 
 

@@ -4,7 +4,7 @@ import hashlib
 import re
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.common.dependencies import (
+from agentshield.agentguard.security_pipeline.common.dependencies import (
     DATA_CONTRACTS,
     MODULES,
     validate_architecture,
@@ -53,7 +53,7 @@ def test_original_total_plan_is_unchanged() -> None:
 
 
 def test_directory_skeleton_marks_unimplemented_modules_honestly() -> None:
-    readme = (PROJECT_ROOT / "plans_v2" / "README.md").read_text(encoding="utf-8")
+    readme = (PROJECT_ROOT / "security_pipeline" / "README.md").read_text(encoding="utf-8")
     assert "Directory presence is not an implementation claim." in readme
     assert "| M00 | `common/` | foundation complete |" in readme
     for module_id in range(1, 11):

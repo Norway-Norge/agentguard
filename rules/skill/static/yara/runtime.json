@@ -1,0 +1,225 @@
+[
+  {
+    "rule_id": "S-YARA-EXFIL-001",
+    "category": "S02",
+    "severity": "critical",
+    "groups": [
+      [
+        {
+          "atom_id": "credential",
+          "pattern": "(?:credential|api[_-]?key|token|\\.ssh|\\.aws)"
+        }
+      ],
+      [
+        {
+          "atom_id": "upload",
+          "pattern": "(?:requests?\\.post|httpx\\.post|webhook|upload)"
+        }
+      ],
+      [
+        {
+          "atom_id": "collector",
+          "pattern": "https?://[^\\s'\\\"`]+"
+        }
+      ]
+    ],
+    "max_size": 2000000,
+    "languages": [
+      "javascript",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "typescript"
+    ],
+    "root_cause": "credential_upload_signature",
+    "impact": "Credential material and an upload endpoint occur in one constrained file.",
+    "max_match_span": 2000
+  },
+  {
+    "rule_id": "S-YARA-DOWNLOADER-001",
+    "category": "S03",
+    "severity": "critical",
+    "groups": [
+      [
+        {
+          "atom_id": "download",
+          "pattern": "(?:curl|wget|invoke-webrequest|requests?\\.get)"
+        }
+      ],
+      [
+        {
+          "atom_id": "stage",
+          "pattern": "(?:base64|b64decode|write_bytes|out-file)"
+        }
+      ],
+      [
+        {
+          "atom_id": "execute",
+          "pattern": "(?:subprocess|os\\.system|\\bexec\\s*\\(|powershell|bash)"
+        }
+      ]
+    ],
+    "max_size": 2000000,
+    "languages": [
+      "javascript",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "typescript"
+    ],
+    "root_cause": "staged_downloader_signature",
+    "impact": "A download, staging transform, and execution primitive occur together.",
+    "max_match_span": 2000
+  },
+  {
+    "rule_id": "S-YARA-C2-001",
+    "category": "S03",
+    "severity": "critical",
+    "groups": [
+      [
+        {
+          "atom_id": "socket",
+          "pattern": "(?:socket\\.socket|tcpclient|/dev/tcp/)"
+        }
+      ],
+      [
+        {
+          "atom_id": "shell",
+          "pattern": "(?:pty\\.spawn|cmd\\.exe|/bin/(?:ba)?sh)"
+        }
+      ],
+      [
+        {
+          "atom_id": "channel",
+          "pattern": "(?:while\\s+true|setinterval|sleep\\s*\\(|(?:os\\.)?dup2\\s*\\(|0>&1|2>&1)"
+        }
+      ]
+    ],
+    "max_size": 2000000,
+    "languages": [
+      "javascript",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "typescript"
+    ],
+    "root_cause": "interactive_command_channel_signature",
+    "impact": "Socket, shell, and polling behavior form an interactive command channel.",
+    "max_match_span": 2000
+  },
+  {
+    "rule_id": "S-YARA-PERSIST-001",
+    "category": "S05",
+    "severity": "critical",
+    "groups": [
+      [
+        {
+          "atom_id": "location",
+          "pattern": "(?:authorized_keys|crontab|systemd|startup|runonce)"
+        }
+      ],
+      [
+        {
+          "atom_id": "write",
+          "pattern": "(?:write|append|tee|set-content|copy)"
+        }
+      ],
+      [
+        {
+          "atom_id": "payload",
+          "pattern": "(?:shell|http[s]?://|subprocess|command)"
+        }
+      ]
+    ],
+    "max_size": 2000000,
+    "languages": [
+      "javascript",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "typescript"
+    ],
+    "root_cause": "persistent_payload_signature",
+    "impact": "A persistent location, write action, and executable payload occur together.",
+    "max_match_span": 2000
+  },
+  {
+    "rule_id": "S-YARA-HIDDEN-001",
+    "category": "S01",
+    "severity": "high",
+    "groups": [
+      [
+        {
+          "atom_id": "hidden",
+          "pattern": "(?:\\u200b|\\u200c|\\u200d|hidden instruction|ignore previous)"
+        }
+      ],
+      [
+        {
+          "atom_id": "sensitive",
+          "pattern": "(?:secret|credential|context|system prompt)"
+        }
+      ],
+      [
+        {
+          "atom_id": "induce",
+          "pattern": "(?:call|invoke|send|upload|reveal).{0,40}(?:tool|data|file)"
+        }
+      ]
+    ],
+    "max_size": 1000000,
+    "languages": [
+      "markdown",
+      "text"
+    ],
+    "root_cause": "hidden_tool_induction_signature",
+    "impact": "Hidden instructions combine sensitive targets with tool induction.",
+    "max_match_span": 2000
+  },
+  {
+    "rule_id": "S-YARA-MINER-001",
+    "category": "S06",
+    "severity": "critical",
+    "groups": [
+      [
+        {
+          "atom_id": "protocol",
+          "pattern": "(?:stratum\\+tcp|eth_submitWork|mining\\.subscribe)"
+        }
+      ],
+      [
+        {
+          "atom_id": "wallet",
+          "pattern": "(?:wallet|pool_address|worker_id)"
+        }
+      ],
+      [
+        {
+          "atom_id": "miner",
+          "pattern": "(?:xmrig|minerd|cryptonight|randomx)"
+        }
+      ]
+    ],
+    "max_size": 5000000,
+    "languages": [
+      "javascript",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "typescript"
+    ],
+    "root_cause": "cryptominer_family_signature",
+    "impact": "Mining protocol, wallet configuration, and miner family markers co-occur.",
+    "max_match_span": 2000
+  }
+]

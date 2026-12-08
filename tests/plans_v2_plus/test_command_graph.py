@@ -5,23 +5,23 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.agentguard.plans_v2.skill.detection.command_graph import (
+from agentshield.agentguard.security_pipeline.skill.detection.command_graph import (
     CommandGraphExecutionStrategy,
     parse_command_graph,
 )
-from agentshield.agentguard.plans_v2.skill.detection.human_command import (
+from agentshield.agentguard.security_pipeline.skill.detection.human_command import (
     analyze_human_delegated_command,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.command_impact import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.command_impact import (
     CommandImpactError,
     CommandImpactRunner,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.models import (
     CommandImpactObservation,
     CommandImpactProofLevel,
     SkillOracleLevel,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.worker import _command_oracle_level
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.worker import _command_oracle_level
 
 
 @pytest.mark.parametrize(

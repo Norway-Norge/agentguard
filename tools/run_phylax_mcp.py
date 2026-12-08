@@ -12,28 +12,28 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from agentshield.agentguard.config import Settings
-from agentshield.agentguard.plans_v2.common.enums import DetectionMode, TargetType
-from agentshield.agentguard.plans_v2.evidence.models import (
+from agentshield.agentguard.security_pipeline.common.enums import DetectionMode, TargetType
+from agentshield.agentguard.security_pipeline.evidence.models import (
     ClusterResult,
     EvidenceGraph,
     Finding,
     SourceSymbolKind,
     SourceSymbolRole,
 )
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.mcp.risk_gate import McpRiskGateService
-from agentshield.agentguard.plans_v2.mcp.risk_gate.models import ConnectionRecommendation
-from agentshield.agentguard.plans_v2.mcp.source_detection.repository import (
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import McpRiskGateService
+from agentshield.agentguard.security_pipeline.mcp.risk_gate.models import ConnectionRecommendation
+from agentshield.agentguard.security_pipeline.mcp.source_detection.repository import (
     McpRepositoryScanReport,
     repository_decision,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection.service import McpSourceDetectionService
-from agentshield.agentguard.plans_v2.platform.llm.base import HttpJsonLlmProvider
-from agentshield.agentguard.plans_v2.platform.llm.review.mcp_supply_context import (
+from agentshield.agentguard.security_pipeline.mcp.source_detection.service import McpSourceDetectionService
+from agentshield.agentguard.security_pipeline.platform.llm.base import HttpJsonLlmProvider
+from agentshield.agentguard.security_pipeline.platform.llm.review.mcp_supply_context import (
     build_mcp_supply_chain_review_context,
 )
-from agentshield.agentguard.plans_v2.platform.llm.review.service import DetectionReviewService
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
+from agentshield.agentguard.security_pipeline.platform.llm.review.service import DetectionReviewService
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
 from agentshield.agentguard.tools.asset_profile import classify_path, print_profile
 
 

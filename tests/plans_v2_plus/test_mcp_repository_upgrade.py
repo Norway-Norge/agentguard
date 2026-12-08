@@ -6,19 +6,19 @@ from typing import Any
 
 import pytest
 
-from agentshield.agentguard.plans_v2.common.enums import ExecutionProof, PathReachability, TargetType
-from agentshield.agentguard.plans_v2.evidence.enums import EvidenceTier
-from agentshield.agentguard.plans_v2.mcp.source_detection import (
+from agentshield.agentguard.security_pipeline.common.enums import ExecutionProof, PathReachability, TargetType
+from agentshield.agentguard.security_pipeline.evidence.enums import EvidenceTier
+from agentshield.agentguard.security_pipeline.mcp.source_detection import (
     McpDeploymentUnitDiscovery,
     McpRepositoryScanCoordinator,
     McpSourceDetectionService,
     RepositoryScanBudget,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection.models import ArtifactRole, DynamicTestKind
-from agentshield.agentguard.plans_v2.platform.llm.base import LlmPurpose
-from agentshield.agentguard.plans_v2.platform.llm.review.schemas import LlmReviewStatus
-from agentshield.agentguard.plans_v2.platform.llm.review.service import DetectionReviewService
-from agentshield.agentguard.plans_v2.platform.versions import ExecutableRuleBundleRegistry
+from agentshield.agentguard.security_pipeline.mcp.source_detection.models import ArtifactRole, DynamicTestKind
+from agentshield.agentguard.security_pipeline.platform.llm.base import LlmPurpose
+from agentshield.agentguard.security_pipeline.platform.llm.review.schemas import LlmReviewStatus
+from agentshield.agentguard.security_pipeline.platform.llm.review.service import DetectionReviewService
+from agentshield.agentguard.security_pipeline.platform.versions import ExecutableRuleBundleRegistry
 from agentshield.agentguard.tests.plans_v2.m05_helpers import make_mcp_context, python_context
 
 

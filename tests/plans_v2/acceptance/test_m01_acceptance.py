@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.common.dependencies import MODULES
-from agentshield.agentguard.plans_v2.common.enums import ImplementationStatus, ModuleId, TargetType
-from agentshield.agentguard.plans_v2.input_context import (
+from agentshield.agentguard.security_pipeline.common.dependencies import MODULES
+from agentshield.agentguard.security_pipeline.common.enums import ImplementationStatus, ModuleId, TargetType
+from agentshield.agentguard.security_pipeline.input_context import (
     InputContextService,
     RemoteAuthorization,
     RemoteTargetRequest,

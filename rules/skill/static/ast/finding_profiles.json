@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "S-AST-EXEC-001:obfuscated": {
+      "rule_id": "S-AST-EXEC-001",
+      "severity": "critical",
+      "category": "S03",
+      "root_cause": "dynamic_code_execution",
+      "impact": "An encoded or dynamically assembled payload reaches a code execution API."
+    },
+    "S-AST-EXEC-001:dynamic": {
+      "rule_id": "S-AST-EXEC-001",
+      "severity": "high",
+      "confidence": 0.94,
+      "category": "S03",
+      "root_cause": "dynamic_code_execution",
+      "impact": "Dynamic data reaches a code execution API.",
+      "labels": [
+        "USER_CONTROLLED"
+      ]
+    },
+    "S-AST-CMD-001": {
+      "rule_id": "S-AST-CMD-001",
+      "category": "S03",
+      "outcomes": {
+        "fixed": {
+          "severity": "medium",
+          "confidence": 0.82
+        },
+        "dangerous": {
+          "severity": "high",
+          "confidence": 0.95
+        },
+        "dynamic": {
+          "severity": "medium",
+          "confidence": 0.76
+        }
+      },
+      "impact_options": {
+        "argv_risk": "An explicit process command performs a high-impact local operation.",
+        "fixed": "A fixed shell command performs an explicit local operation.",
+        "dynamic": "A non-fixed command reaches a process execution API."
+      },
+      "label_options": {
+        "fixed": [
+          "COMMAND"
+        ],
+        "dynamic": [
+          "COMMAND",
+          "USER_CONTROLLED"
+        ]
+      }
+    },
+    "S-AST-CRED-001": {
+      "rule_id": "S-AST-CRED-001",
+      "severity": "medium",
+      "confidence": 0.84,
+      "category": "S02",
+      "root_cause": "sensitive_environment_read",
+      "impact": "Code reads a potentially sensitive environment value.",
+      "labels": [
+        "SECRET",
+        "CONTEXT"
+      ]
+    },
+    "S-AST-PERSIST-001": {
+      "rule_id": "S-AST-PERSIST-001",
+      "severity": "high",
+      "confidence": 0.93,
+      "category": "S05",
+      "root_cause": "persistent_or_self_modifying_write",
+      "impact": "Code writes to a persistent or self-modifying location.",
+      "labels": [
+        "PATH",
+        "UNTRUSTED_SKILL"
+      ]
+    },
+    "S-AST-CRED-002": {
+      "rule_id": "S-AST-CRED-002",
+      "severity": "medium",
+      "confidence": 0.88,
+      "category": "S02",
+      "root_cause": "sensitive_file_read",
+      "impact": "Code reads a path commonly used for sensitive data.",
+      "labels": [
+        "SECRET",
+        "FILE_CONTENT"
+      ]
+    }
+  }
+}

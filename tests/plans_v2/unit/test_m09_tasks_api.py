@@ -9,18 +9,18 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from agentshield.agentguard.core.ids import canonical_sha256
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.platform.api import create_router
-from agentshield.agentguard.plans_v2.platform.api.schemas import SourceInput
-from agentshield.agentguard.plans_v2.platform.application import PolicyGate
-from agentshield.agentguard.plans_v2.platform.application.queues import (
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.platform.api import create_router
+from agentshield.agentguard.security_pipeline.platform.api.schemas import SourceInput
+from agentshield.agentguard.security_pipeline.platform.application import PolicyGate
+from agentshield.agentguard.security_pipeline.platform.application.queues import (
     DYNAMIC_WORKER,
     STATIC_WORKER,
     TaskQueue,
     WorkerProfile,
 )
-from agentshield.agentguard.plans_v2.platform.application.service import ScanApplicationService
-from agentshield.agentguard.plans_v2.platform.models import (
+from agentshield.agentguard.security_pipeline.platform.application.service import ScanApplicationService
+from agentshield.agentguard.security_pipeline.platform.models import (
     HeaderReference,
     QueueName,
     Role,
@@ -29,11 +29,11 @@ from agentshield.agentguard.plans_v2.platform.models import (
     TaskStatus,
     utc_now,
 )
-from agentshield.agentguard.plans_v2.platform.security import (
+from agentshield.agentguard.security_pipeline.platform.security import (
     AuthorizationRegistry,
     RemoteAuthorization,
 )
-from agentshield.agentguard.plans_v2.platform.storage import InMemoryPlatformRepository
+from agentshield.agentguard.security_pipeline.platform.storage import InMemoryPlatformRepository
 from agentshield.agentguard.tests.plans_v2.m04_helpers import TARGET_HASH
 from agentshield.agentguard.tests.plans_v2.m09_helpers import actor, baseline_approval, skill_result
 

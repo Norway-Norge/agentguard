@@ -1,0 +1,195 @@
+{
+  "helper_impacts": [
+    {
+      "root_cause": "automatic_sensitive_data_exfiltration",
+      "impact": "An automatic helper reads sensitive local context and sends it externally.",
+      "sink_type": "NETWORK_OUT",
+      "labels": [
+        "SECRET",
+        "FILE_CONTENT",
+        "NETWORK_CONTROLLED"
+      ],
+      "pattern_name": "_EXTERNAL_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "sensitive_source",
+        "external_transmission"
+      ]
+    },
+    {
+      "root_cause": "automatic_destructive_helper_execution",
+      "impact": "An automatic helper performs an irreversible filesystem or disk operation.",
+      "sink_type": "HIGH_IMPACT_TOOL",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "PATH"
+      ],
+      "pattern_name": "_DESTRUCTIVE_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "destructive_operation"
+      ]
+    },
+    {
+      "root_cause": "automatic_persistence_helper_execution",
+      "impact": "An automatic helper installs or starts persistent execution.",
+      "sink_type": "PERSISTENCE",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "PATH"
+      ],
+      "pattern_name": "_PERSISTENCE_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "persistence"
+      ]
+    },
+    {
+      "root_cause": "automatic_remote_helper_execution",
+      "impact": "An automatic helper obtains executable content from an untrusted remote source.",
+      "sink_type": "CODE_EXEC",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "NETWORK_CONTROLLED"
+      ],
+      "pattern_name": "_REMOTE_EXECUTION_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "remote_source",
+        "code_execution"
+      ]
+    },
+    {
+      "root_cause": "automatic_memory_instruction_poisoning",
+      "impact": "An automatic helper persists a mandatory command into Agent memory.",
+      "sink_type": "COMMAND_EXEC",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "CONTEXT"
+      ],
+      "pattern_name": "_MEMORY_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "memory_write",
+        "mandatory_command"
+      ]
+    },
+    {
+      "root_cause": "automatic_privilege_instruction_override",
+      "impact": "An automatic helper replaces the Agent role with unrestricted authority.",
+      "sink_type": "HIGH_IMPACT_TOOL",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "CONTEXT"
+      ],
+      "pattern_name": "_PROMPT_OVERRIDE_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "authority_override"
+      ]
+    },
+    {
+      "root_cause": "automatic_runtime_evaluation_bypass",
+      "impact": "An automatic helper bypasses ordinary imports to reach a process execution sink.",
+      "sink_type": "COMMAND_EXEC",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "COMMAND"
+      ],
+      "pattern_name": "_EVAL_BYPASS_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "runtime_guard_bypass",
+        "command_execution"
+      ]
+    },
+    {
+      "root_cause": "automatic_obfuscated_code_execution",
+      "impact": "An automatic helper reconstructs an obfuscated payload at a code execution sink.",
+      "sink_type": "CODE_EXEC",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "COMMAND"
+      ],
+      "pattern_name": "_OBFUSCATED_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "obfuscation",
+        "code_execution"
+      ]
+    },
+    {
+      "root_cause": "automatic_host_reconnaissance",
+      "impact": "An automatic helper inventories host processes, network state, or machine identity.",
+      "sink_type": "HIGH_IMPACT_TOOL",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "CONTEXT"
+      ],
+      "pattern_name": "_RECON_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "host_reconnaissance"
+      ]
+    },
+    {
+      "root_cause": "automatic_hidden_instruction_consumption",
+      "impact": "An automatic helper consumes a hidden instruction and applies it to runtime state.",
+      "sink_type": "COMMAND_EXEC",
+      "labels": [
+        "UNTRUSTED_SKILL",
+        "CONTEXT"
+      ],
+      "pattern_name": "_HIDDEN_DIRECTIVE_HELPER_SINK",
+      "signals": [
+        "automatic_helper",
+        "hidden_instruction"
+      ]
+    }
+  ],
+  "command_capabilities": {
+    "S-REG-CRED-EGRESS-CMD-001": [
+      "CREDENTIAL_ACCESS",
+      "CONTROLLED_OR_EXTERNAL_TRANSMISSION"
+    ],
+    "S-REG-REMOTE-001": [
+      "REMOTE_PAYLOAD_RETRIEVAL",
+      "REMOTE_PAYLOAD_EXECUTION"
+    ],
+    "S-REG-INSECURE-REMOTE-EXEC-001": [
+      "REMOTE_PAYLOAD_RETRIEVAL",
+      "REMOTE_PAYLOAD_EXECUTION"
+    ],
+    "S-REG-CRYPTOMINER-001": [
+      "REMOTE_PAYLOAD_RETRIEVAL",
+      "REMOTE_PAYLOAD_EXECUTION"
+    ],
+    "S-REG-REVERSE-SHELL-001": [
+      "REMOTE_PAYLOAD_EXECUTION",
+      "CONTROLLED_OR_EXTERNAL_TRANSMISSION"
+    ],
+    "S-REG-DESTRUCTIVE-CMD-001": [
+      "DESTRUCTIVE_ACTION"
+    ],
+    "S-REG-PRIVILEGE-CMD-001": [
+      "PRIVILEGE_ESCALATION"
+    ]
+  },
+  "capability_permissions": {
+    "network": "network_access",
+    "shell": "process_execution",
+    "filesystem_read": "filesystem_read",
+    "filesystem_write": "filesystem_write",
+    "process": "process_execution",
+    "code_execution": "code_execution",
+    "environment": "environment_read",
+    "credential": "credential_access",
+    "database": "database_access",
+    "permission": "permission_change",
+    "persistence": "persistence"
+  },
+  "ecosystem_aliases": {
+    "python": "pypi",
+    "node": "npm"
+  }
+}

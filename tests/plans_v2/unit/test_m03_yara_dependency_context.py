@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 
 from agentshield.agentguard.contracts.v1 import Severity
-from agentshield.agentguard.plans_v2.evidence.enums import (
+from agentshield.agentguard.security_pipeline.evidence.enums import (
     AnalysisCompleteness,
     AnalyzerEngine,
     EvidenceTier,
 )
-from agentshield.agentguard.plans_v2.evidence.service import EvidenceService
-from agentshield.agentguard.plans_v2.skill.detection import (
+from agentshield.agentguard.security_pipeline.evidence.service import EvidenceService
+from agentshield.agentguard.security_pipeline.skill.detection import (
     COMPILED_YARA_RULES,
     YARA_RULES,
     SkillContextFilter,
@@ -22,7 +22,7 @@ from agentshield.agentguard.plans_v2.skill.detection import (
     SkillYaraAnalyzer,
     VulnerabilityRecord,
 )
-from agentshield.agentguard.plans_v2.skill.detection.base import raw_finding
+from agentshield.agentguard.security_pipeline.skill.detection.base import raw_finding
 from agentshield.agentguard.tests.plans_v2.m03_helpers import prepare_skill
 
 YARA_POSITIVES = {

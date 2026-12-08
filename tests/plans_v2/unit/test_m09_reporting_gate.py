@@ -3,26 +3,26 @@ from __future__ import annotations
 import pytest
 
 from agentshield.agentguard.contracts.v1 import Severity
-from agentshield.agentguard.plans_v2.common.contracts import TaintPathContract, TaintStep
-from agentshield.agentguard.plans_v2.common.enums import (
+from agentshield.agentguard.security_pipeline.common.contracts import TaintPathContract, TaintStep
+from agentshield.agentguard.security_pipeline.common.enums import (
     DetectionMode,
     ProofStatus,
     TaintState,
     TaintStepKind,
 )
-from agentshield.agentguard.plans_v2.intent import IntentAssessmentService
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection.models import ToolSnapshotSet
-from agentshield.agentguard.plans_v2.mcp.risk_gate import McpRiskGateService
-from agentshield.agentguard.plans_v2.platform.application import PolicyGate
-from agentshield.agentguard.plans_v2.platform.models import (
+from agentshield.agentguard.security_pipeline.intent import IntentAssessmentService
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection.models import ToolSnapshotSet
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import McpRiskGateService
+from agentshield.agentguard.security_pipeline.platform.application import PolicyGate
+from agentshield.agentguard.security_pipeline.platform.models import (
     BaselineApproval,
     ReportFormat,
     ScanEvidenceBundle,
     ScanTask,
     StoredScanResult,
 )
-from agentshield.agentguard.plans_v2.platform.reporting import ReportGenerator, ReportRenderer
-from agentshield.agentguard.plans_v2.skill.risk_gate import SkillRiskGateService
+from agentshield.agentguard.security_pipeline.platform.reporting import ReportGenerator, ReportRenderer
+from agentshield.agentguard.security_pipeline.skill.risk_gate import SkillRiskGateService
 from agentshield.agentguard.tests.plans_v2.m04_helpers import cluster_result, exact_baseline, make_skill_raw
 from agentshield.agentguard.tests.plans_v2.m06_helpers import read_only_tool
 from agentshield.agentguard.tests.plans_v2.m07_helpers import TARGET_HASH as MCP_TARGET_HASH
@@ -324,8 +324,8 @@ def test_report_includes_exact_accepted_risk_approval_and_expiry() -> None:
 
 
 def test_mcp_report_and_policy_gate_preserve_connection_recommendation() -> None:
-    from agentshield.agentguard.plans_v2.common.enums import TargetType
-    from agentshield.agentguard.plans_v2.platform.models import QueueName, ScanTask, TaskBudget, TaskStatus
+    from agentshield.agentguard.security_pipeline.common.enums import TargetType
+    from agentshield.agentguard.security_pipeline.platform.models import QueueName, ScanTask, TaskBudget, TaskStatus
 
     clustered = mcp_cluster_result(make_mcp_raw(target_type=TargetType.MCP_SOURCE))
     decision = McpRiskGateService().decide(clustered, now=NOW)
@@ -368,8 +368,8 @@ def test_mcp_report_and_policy_gate_preserve_connection_recommendation() -> None
 
 
 def test_mcp_report_accepts_static_hard_block_finding_references() -> None:
-    from agentshield.agentguard.plans_v2.common.enums import TargetType
-    from agentshield.agentguard.plans_v2.platform.models import QueueName, TaskBudget, TaskStatus
+    from agentshield.agentguard.security_pipeline.common.enums import TargetType
+    from agentshield.agentguard.security_pipeline.platform.models import QueueName, TaskBudget, TaskStatus
 
     clustered = mcp_cluster_result(
         make_mcp_raw(

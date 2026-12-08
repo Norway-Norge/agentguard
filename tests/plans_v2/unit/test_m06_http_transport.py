@@ -5,12 +5,12 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 
-from agentshield.agentguard.plans_v2.input_context.models import (
+from agentshield.agentguard.security_pipeline.input_context.models import (
     AuthorizationStatus,
     McpRemoteContext,
 )
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import IsolationPolicy
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection.http_transport import (
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import IsolationPolicy
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection.http_transport import (
     HttpDynamicMcpTransport,
 )
 

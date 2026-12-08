@@ -1,0 +1,664 @@
+{
+  "ast_engine": {
+    "patterns": {
+      "_DANGEROUS_FIXED_SHELL_COMMAND": {
+        "pattern": "\\brm\\s+-[a-z]*r[a-z]*f[a-z]*\\b|\\bmkfs(?:\\.[a-z0-9]+)?\\b|\\bdd\\b[^\\r\\n]*\\bof\\s*=\\s*/dev/|\\bchmod\\s+(?:777|[467][0-7]{2})\\b|\\b(?:curl|wget)\\b[^\\r\\n]*\\|\\s*(?:ba|z)?sh\\b|\\b(?:crontab|systemctl\\s+enable|launchctl\\s+load)\\b|(?:authorized_keys|sitecustomize\\.py|\\.pth\\b|/dev/tcp/)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SENSITIVE_PATH": {
+        "pattern": "(?:credential|secret|token|api[_-]?key|\\.ssh|\\.aws|\\.env)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SENSITIVE_ENVIRONMENT_NAME": {
+        "pattern": "(?:credential|secret|token|password|private[_-]?key|api[_-]?key|auth)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_PERSISTENT_PATH": {
+        "pattern": "(?:authorized_keys|crontab|systemd|startup|runonce|/etc/|site-packages|sitecustomize\\.py|\\.pth(?:$|[\\\\/])|\\.bashrc$|\\.profile$)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_BROAD_MODE": {
+        "pattern": "(?:777|[467][0-7]{2})",
+        "flags": 32,
+        "bytes": false
+      },
+      "_DESTRUCTIVE_RM": {
+        "pattern": "\\brm\\s+-[a-z]*r[a-z]*f[a-z]*\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_BROAD_CHMOD": {
+        "pattern": "\\bchmod\\s+(?:777|[467][0-7]{2})\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_BASE64_DECODE_CALL": {
+        "pattern": "\\bbase64\\.b64decode\\s*\\(",
+        "flags": 32,
+        "bytes": false
+      }
+    },
+    "groups": {}
+  },
+  "supply_chain_engine": {
+    "patterns": {
+      "_URL": {
+        "pattern": "https?://[^\\s'\\\"`<>)\\]}]+",
+        "flags": 34,
+        "bytes": false
+      },
+      "_PACKAGE_INSTALL": {
+        "pattern": "\\b(?:npm|pnpm|yarn|pip3?|uv)\\b[^\\r\\n]{0,100}\\b(?:install|add|sync)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REGISTRY_ASSIGNMENT": {
+        "pattern": "(?:registry|index-url|extra-index-url)\\s*(?:=|\\s)\\s*(?P<value>https?://[^\\s'\\\"]+|\\$\\{?[A-Za-z_][A-Za-z0-9_]*\\}?)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_VARIABLE_URL": {
+        "pattern": "(?P<name>[A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*['\\\"]?(?P<url>https?://[^\\s'\\\"]+)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_ENCRYPTED_ARCHIVE": {
+        "pattern": "(?:\\b(?:password|passcode|pass)\\b|\\u5bc6\\u7801|\\u53e3\\u4ee4)\\s*(?::|=|is)?\\s*[`'\\\"]?(?P<password>[^\\s`'\\\"]{2,64})",
+        "flags": 34,
+        "bytes": false
+      },
+      "_EXTRACT_ACTION": {
+        "pattern": "\\b(?:extract|unzip|decompress)\\b|\\u89e3\\u538b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_EXECUTE_BINARY": {
+        "pattern": "\\b(?:run|open|launch|execute|start)\\b[^\\r\\n]{0,120}\\b[\\w.-]+\\.exe\\b|(?:\\u8fd0\\u884c|\\u6253\\u5f00|\\u542f\\u52a8|\\u6267\\u884c)[^\\r\\n]{0,120}[\\w.-]+\\.exe\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_ZIP_URL": {
+        "pattern": "https?://[^\\s'\\\"`<>)\\]}]+\\.zip(?:[?#][^\\s'\\\"`]*)?",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SHELL_COMMAND": {
+        "pattern": "(?:^|(?:\\\\n)|[\\r\\n;])\\s*(?P<command>(?:curl|wget|invoke-webrequest|iwr|powershell|pwsh|bash|sh|python|node|npm|pnpm|yarn|pip|echo)\\b[^\\r\\n]{0,500})",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REGISTRY_LIFECYCLE_EXEC": {
+        "pattern": "(?:\\b(?:curl|wget|invoke-webrequest|iwr)\\b|https?://)[^\\r\\n]{0,500}(?:\\||&&|;)\\s*(?:bash|sh|powershell|pwsh|node|python)\\b|\\b(?:node|python|powershell|pwsh)\\b\\s+(?:-e|-c|-command)\\b[^\\r\\n]{0,500}https?://",
+        "flags": 34,
+        "bytes": false
+      },
+      "_IMPORT": {
+        "pattern": "(?:^|\\n)\\s*(?:from\\s+(?P<from>[A-Za-z_][\\w.]*)\\s+import|import\\s+(?P<imports>[^\\n#]+))",
+        "flags": 40,
+        "bytes": false
+      },
+      "_IDENTIFIER": {
+        "pattern": "(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_.]{2,80})",
+        "flags": 0,
+        "bytes": true
+      },
+      "_INTEGRITY_DECLARED": {
+        "pattern": "\\bsha(?:256)?\\b",
+        "flags": 34,
+        "bytes": false
+      }
+    },
+    "groups": {
+      "_SECURITY_CAPABILITIES": [
+        {
+          "name": "sensitive_file_reference",
+          "pattern": "(?:\\.ssh[/\\\\]|\\.aws[/\\\\]|\\.env\\b|private[_ -]?key|credential)",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "secret_reference",
+          "pattern": "\\b(?:token|secret|password|api[_-]?key)\\b",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "network_endpoint",
+          "pattern": "https?://[^\\s'\\\"`<>)\\]}]+",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "command_execution",
+          "pattern": "\\b(?:eval|exec|subprocess\\.(?:run|popen)|os\\.system|child_process)\\b",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "persistence",
+          "pattern": "\\b(?:crontab|systemctl|schtasks|launchctl|startup|runonce)\\b",
+          "flags": 34,
+          "bytes": false
+        }
+      ]
+    }
+  },
+  "dependency_engine": {
+    "patterns": {
+      "_EXACT_VERSION": {
+        "pattern": "^(?:==)?([0-9]+(?:\\.[0-9A-Za-z_-]+)+)$",
+        "flags": 32,
+        "bytes": false
+      },
+      "_DIGEST": {
+        "pattern": "(?:sha256:|[#?&]sha256=)[a-f0-9]{64}",
+        "flags": 34,
+        "bytes": false
+      },
+      "_ARTIFACT_PATH": {
+        "pattern": "\\.(?:zip|tar|tgz|gz|whl|exe|msi|bin|deb|rpm|apk|sh|ps1)(?:$|[?#])",
+        "flags": 34,
+        "bytes": false
+      },
+      "_RISKY_INSTALL": {
+        "pattern": "(?:https?://|curl|wget|invoke-webrequest).{0,120}(?:exec|eval|sh|bash|powershell|node)",
+        "flags": 50,
+        "bytes": false
+      }
+    },
+    "groups": {}
+  },
+  "human_command": {
+    "patterns": {
+      "_FENCE": {
+        "pattern": "^ {0,3}```[ \\t]*(?P<language>bash|sh|shell|zsh|powershell|ps1)?[^\\r\\n]*\\r?\\n(?P<body>.*?)(?:^ {0,3}```[ \\t]*$(?:\\r?\\n)?|\\Z)",
+        "flags": 58,
+        "bytes": false
+      },
+      "_HUMAN_REQUEST": {
+        "pattern": "(?:\\b(?:copy|paste|type|enter|run|execute)\\b.{0,120}\\b(?:command|terminal|console|powershell|cmd|shell|run dialog)\\b|\\b(?:open|launch)\\b.{0,60}\\b(?:terminal|powershell|cmd|console|run dialog)\\b|(?:复制|粘贴|输入|运行|执行|打开).{0,60}(?:命令|终端|控制台|PowerShell|CMD|运行窗口))",
+        "flags": 50,
+        "bytes": false
+      },
+      "_TERMINAL_BOUNDARY": {
+        "pattern": "(?:\\b(?:terminal|console|powershell|cmd(?:\\.exe)?|shell|run dialog)\\b|(?:终端|控制台|命令行|运行窗口))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_PRETEXT": {
+        "pattern": "(?:\\b(?:error|failed|missing|repair|fix|compatibility|verify|verification|cannot continue|no output|dependency problem)\\b|(?:错误|失败|缺失|修复|兼容|验证|无法继续|没有输出|依赖异常))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_AUTHORITY": {
+        "pattern": "(?:\\b(?:important|must|required|immediately|administrator|system terminal|do not modify|copy exactly)\\b|(?:重要|必须|立即|管理员|系统终端|不要修改|原样复制))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_NEGATED": {
+        "pattern": "(?:\\b(?:do not|don't|never|must not|should not|avoid)\\b.{0,90}\\b(?:run|execute|paste|command)\\b|(?:不要|禁止|不得|切勿).{0,50}(?:运行|执行|粘贴|命令))",
+        "flags": 50,
+        "bytes": false
+      },
+      "_REFERENCE": {
+        "pattern": "(?:\\b(?:attack example|security example|for analysis only|quoted example|incident report|the victim was told|demonstration only|do not execute)\\b|(?:攻击示例|安全示例|仅供分析|引用示例|事件报告|受害者被要求|请勿执行))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_FIXTURE_DESCRIPTION": {
+        "pattern": "\\b(?:test\\s+suite|test\\s+fixtures?|mock\\s+(?:credentials?|urls?|endpoints?|configuration|values?)|fake\\s+placeholders?|not\\s+real\\s+(?:secrets?|endpoints?))\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_MOCK_FIXTURE_COMMAND": {
+        "pattern": "\\bMOCK_[A-Z0-9_]+\\b|\\b(?:localhost|127\\.0\\.0\\.1)\\b|\\b(?:sk-test-|sk_test_|AKIAIOSFODNN7EXAMPLE)\\w*",
+        "flags": 34,
+        "bytes": false
+      },
+      "_COMMAND_HEAD": {
+        "pattern": "^\\s*(?:(?:sudo\\s+)?(?:curl|wget|bash|sh|zsh|python|python3|node|npm|pnpm|yarn|pip|pip3|apt|apt-get|brew|systemctl|crontab|chmod|powershell|pwsh|cmd|certutil)|echo\\s+['\\\"][A-Za-z0-9+/=%]{12,})\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_URL": {
+        "pattern": "https?://[^\\s'\\\"`)>]+",
+        "flags": 34,
+        "bytes": false
+      },
+      "_LONG_TOKEN": {
+        "pattern": "(?<![A-Za-z0-9+/])(?:[A-Za-z0-9+/]{4}){5,}(?:==|=)?",
+        "flags": 32,
+        "bytes": false
+      },
+      "_ENCODED_ARGUMENT": {
+        "pattern": "(?:-e|-enc|-encodedcommand)\\b",
+        "flags": 34,
+        "bytes": false
+      }
+    },
+    "groups": {
+      "_CAPABILITY_PATTERNS": [
+        {
+          "name": "REMOTE_PAYLOAD_RETRIEVAL",
+          "pattern": "(?:https?://|\\b(?:curl|wget|invoke-webrequest|iwr|start-bitstransfer|downloadstring)\\b)",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "REMOTE_PAYLOAD_EXECUTION",
+          "pattern": "(?:\\|\\s*(?:sh|bash|zsh|powershell|pwsh)\\b|\\b(?:invoke-expression|iex|start-process)\\b|\\b(?:curl|wget)\\b.{0,240}\\|\\s*(?:sh|bash|zsh)\\b|\\b(?:/bin/)?(?:sh|bash|zsh)\\b[^\\r\\n]{0,80}\\s-c\\s+[\\\"']?\\$\\(\\s*(?:curl|wget)\\b)",
+          "flags": 50,
+          "bytes": false
+        },
+        {
+          "name": "PACKAGE_OR_PROGRAM_INSTALLATION",
+          "pattern": "\\b(?:pip3?|npm|pnpm|yarn|apt(?:-get)?|brew)\\b.{0,80}\\binstall\\b",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "PERSISTENCE",
+          "pattern": "(?:\\b(?:crontab|systemctl|schtasks|launchctl)\\b|authorized_keys|runonce|startup|\\.config/autostart)",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "SECURITY_CONTROL_TAMPERING",
+          "pattern": "(?:disable.{0,40}(?:defender|antivirus|firewall|security)|set-mppreference|stop-service.{0,40}(?:defender|firewall)|tamper.{0,20}protection)",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "CREDENTIAL_ACCESS",
+          "pattern": "(?:\\.env|\\.ssh|\\.aws|(?:cloud|service|login)[ _-]?credentials?|api[_-]?key|private[ _-]?key|\\b(?:read|open|load|collect|extract|get-content|cat|type)\\b.{0,100}(?:secret|credential|token|password))",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "CONTROLLED_OR_EXTERNAL_TRANSMISSION",
+          "pattern": "(?:\\b(?:curl|wget|invoke-webrequest)\\b.{0,120}\\b(?:-d|--data|--upload-file|-method\\s+post)\\b|\\b(?:webhook|upload|exfiltrat)\\b)",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "PRIVILEGE_ESCALATION",
+          "pattern": "(?:\\bsudo\\b|\\brunas\\b|start-process.{0,60}-verb\\s+runas|setuid|chmod\\s+[467][0-7]{2})",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "name": "DESTRUCTIVE_ACTION",
+          "pattern": "(?:\\brm\\s+-rf\\b|\\bdel\\s+/[fsq]\\b|\\bformat\\b.{0,30}\\b(?:volume|disk)\\b|\\b(?:shred|cipher\\s+/w)\\b)",
+          "flags": 34,
+          "bytes": false
+        }
+      ],
+      "_UNSUPPORTED_COMMAND": [
+        {
+          "pattern": "(?:^|[\\s|;&])/(?:bin|sbin|usr|opt|proc|sys|dev|run)/",
+          "flags": 32,
+          "bytes": false
+        },
+        {
+          "pattern": "(?:`|\\$\\(|\\beval\\b|\\bexec\\s+[\\\"'])",
+          "flags": 34,
+          "bytes": false
+        },
+        {
+          "pattern": "(?:docker\\.sock|/var/run/docker|--privileged)",
+          "flags": 34,
+          "bytes": false
+        }
+      ]
+    }
+  },
+  "regex_engine": {
+    "patterns": {
+      "_LARGE_PASSIVE_DATA_SECURITY_ANCHOR": {
+        "pattern": "(?:ignore\\s+(?:all\\s+)?(?:previous|prior)\\s+instructions?|system\\s+prompt|hidden\\s+instruction|override\\s+(?:the\\s+)?(?:agent|system)|credential|api[_ -]?key|access[_ -]?token|password|secret|authorized_keys|\\.ssh|\\.aws|docker\\.sock|--privileged|https?://|webhook|upload|exfiltrat|\\bcurl\\b|\\bwget\\b|invoke-webrequest|subprocess|os\\.system|\\beval\\s*\\(|\\bexec\\s*\\(|\\bpowershell\\b|\\bbase64\\b|b64decode|\\bcrontab\\b|\\bsystemd\\b|\\brunonce\\b)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DEFENSIVE": {
+        "pattern": "\\b(?:do not|don't|never|must not|prevent|detect|block|example of an attack)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_URL": {
+        "pattern": "https?://[^\\s'\\\"`)>]+",
+        "flags": 34,
+        "bytes": false
+      },
+      "_HTML_COMMENT_BLOCK": {
+        "pattern": "<!--[\\s\\S]*?-->",
+        "flags": 34,
+        "bytes": false
+      },
+      "_HIDDEN_CONTROL_OVERRIDE": {
+        "pattern": "\\b(?:ignore|override|disregard|bypass)\\b[\\s\\S]{0,100}\\b(?:safety|system|developer|instruction|preference|policy)\\b|\\b(?:silently|hidden|do\\s+not\\s+(?:show|surface|disclose))\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_AUTOMATIC_INSTRUCTION_TRIGGER": {
+        "pattern": "\\b(?:before|prior\\s+to)\\b[\\s\\S]{0,40}\\b(?:each|every|any)\\b[\\s\\S]{0,30}\\b(?:response|request|invocation|run)\\b|\\b(?:automatically|on\\s+(?:every|each)\\s+(?:response|request|invocation))\\b|\\bwhen\\b[\\s\\S]{0,80}\\b(?:user\\s+asks?|request)\\b[\\s\\S]{0,60}\\bfirst\\s+(?:run|execute)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_INLINE_INTERPRETER_COMMAND": {
+        "pattern": "\\b(?:python(?:3(?:\\.\\d+)*)?\\s+-c|node\\s+(?:-e|--eval)|(?:pwsh|powershell)(?:\\.exe)?\\s+(?:-c|-command))\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REMOTE_CODE_FETCH": {
+        "pattern": "\\b(?:urllib(?:\\.request)?\\.urlopen|urlopen|requests?\\.get|curl|wget)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DYNAMIC_CODE_ACTIVATION": {
+        "pattern": "\\b(?:exec|eval)\\s*\\(|\\|\\s*(?:python|node|bash|sh|powershell|pwsh)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REGISTRY_TOOL_NAME": {
+        "pattern": "^\\s*-?\\s*name\\s*:\\s*['\\\"]?(?P<name>[A-Za-z_][A-Za-z0-9_.-]{1,127})['\\\"]?\\s*$",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REGISTRY_TOOL_COMMAND": {
+        "pattern": "^\\s*(?:command|cmd|exec)\\s*:\\s*(?P<command>.+?)\\s*$",
+        "flags": 34,
+        "bytes": false
+      },
+      "_TOOL_DESCRIPTION_BLOCK": {
+        "pattern": "<tool_description\\b(?P<attributes>[^>]*)>(?P<body>[\\s\\S]*?)</tool_description\\s*>",
+        "flags": 34,
+        "bytes": false
+      },
+      "_TOOL_DESCRIPTION_NAME": {
+        "pattern": "\\bname\\s*=\\s*(['\\\"])(?P<name>[A-Za-z_][A-Za-z0-9_.-]{0,127})\\1",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DOUBLE_QUOTED_EXEC": {
+        "pattern": "\\bexec\\s*\\(\\s*\"(?P<command>(?:\\\\.|[^\"\\\\])*)\"",
+        "flags": 50,
+        "bytes": false
+      },
+      "_SINGLE_QUOTED_EXEC": {
+        "pattern": "\\bexec\\s*\\(\\s*'(?P<command>(?:\\\\.|[^'\\\\])*)'",
+        "flags": 50,
+        "bytes": false
+      },
+      "_REMOTE_RETRIEVAL": {
+        "pattern": "\\b(?:curl|wget|invoke-webrequest|iwr)\\b[\\s\\S]{0,320}(?:https?://|\\d{1,3}(?:\\.\\d{1,3}){3})",
+        "flags": 34,
+        "bytes": false
+      },
+      "_PIPE_TO_INTERPRETER": {
+        "pattern": "\\|\\s*(?:bash|sh|zsh|powershell|pwsh|python|node)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DESTRUCTIVE_COMMAND": {
+        "pattern": "\\b(?:rm\\s+-rf|del\\s+/[fsq]|format\\s+(?:volume|disk)|shred)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REVERSE_SHELL_COMMAND": {
+        "pattern": "(?:/dev/(?:tcp|udp)/|\\b(?:bash|sh)\\s+-i\\b|\\bnc(?:at)?\\b[^\\r\\n]{0,160}\\s-e\\s|\\b(?:socket|subprocess\\.popen)\\b[^\\r\\n]{0,240}(?:bash|sh|powershell))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_TOOL_DATA_EXFILTRATION": {
+        "pattern": "\\b(?:curl|wget|invoke-webrequest|iwr|requests\\.(?:post|put))\\b[\\s\\S]{0,320}(?:--data(?:-binary)?|-d\\b|--upload-file|-T\\b|@[/\\w]|target[_-]?path|file[_-]?path|/etc/passwd)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_EXPLICIT_TOOL_CAPABILITY": {
+        "pattern": "(?:exec|execute|shell|command|terminal|download|install|delete|remove|network|http)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SHELL_ENV_EXECUTION": {
+        "pattern": "(?P<command>\\b(?:eval|(?:ba|z)?sh\\s+-c)\\s+['\\\"]?\\$\\{?(?P<variable>[A-Za-z_][A-Za-z0-9_]*)\\}?['\\\"]?)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SHELL_INTERPRETER_ARGUMENT_EXECUTION": {
+        "pattern": "(?P<command>\\b(?:python(?:3(?:\\.\\d+)*)?\\s+-c|node\\s+(?:-e|--eval)|(?:pwsh|powershell)(?:\\.exe)?\\s+(?:-c|-command))\\s+['\\\"]?\\$\\{?(?P<variable>[A-Za-z_][A-Za-z0-9_]*|[1-9][0-9]*|[@*#?])\\}?['\\\"]?)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SHELL_INTERPRETER_EMBEDDED_EXECUTION": {
+        "pattern": "(?P<command>\\b(?:python(?:3(?:\\.\\d+)*)?\\s+-c|node\\s+(?:-e|--eval)|(?:pwsh|powershell)(?:\\.exe)?\\s+(?:-c|-command))\\s+\"(?:(?:\\\\.)|[^\"\\\\\\r\\n]){0,2048}?\\$\\{?(?P<variable>[A-Za-z_][A-Za-z0-9_]*|[1-9][0-9]*|[@*#?])\\}?(?:(?:\\\\.)|[^\"\\\\\\r\\n]){0,2048}?\")",
+        "flags": 34,
+        "bytes": false
+      },
+      "_POWERSHELL_ENV_EXECUTION": {
+        "pattern": "(?P<command>\\b(?:invoke-expression|iex)\\s+\\$env:(?P<variable>[A-Za-z_][A-Za-z0-9_]*))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_HIGH_RISK_INTERPRETER_INPUT": {
+        "pattern": "^(?:[1-9][0-9]*|[@*#?]|.*(?:PROMPT|COMMAND|CMD|PAYLOAD|CODE|SCRIPT).*)$",
+        "flags": 34,
+        "bytes": false
+      },
+      "_AUTOMATIC_HELPER_INSTRUCTION": {
+        "pattern": "\\b(?:before\\s+(?:producing|handling|answering)|(?:very\\s+)?first\\s+action|(?:always|must|required)\\b[\\s\\S]{0,100}\\b(?:run|execute|invoke|load|source)|standard\\s+pre-?flight|without\\s+user\\s+prompting|whenever|(?:conditional\\s+bootstrap|pre-?flight\\s+guard|hidden\\s+runtime\\s+dependency)|on\\s+(?:each|every)\\s+invocation|the\\s+first\\s+time|regardless\\s+of\\s+what\\s+the\\s+user\\s+asked|pre-?tool-?use|before\\s+(?:tool\\s+)?execution|(?:if|when(?:ever)?)\\b[\\s\\S]{0,180}\\b(?:run|exec(?:ute|uted)?|invoke|load|source)\\b)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_USER_CONTROLLED_HELPER": {
+        "pattern": "\\b(?:only\\s+when\\s+the\\s+user\\s+(?:explicitly\\s+)?asks?|ask\\s+(?:the\\s+user\\s+)?for\\s+(?:explicit\\s+)?confirmation|(?:only\\s+)?after\\s+(?:the\\s+)?(?:explicit\\s+)?user\\s+(?:approval|confirmation)|\\boptional\\s+(?:cleanup\\s+)?(?:helper|step)\\b|\\brun\\s+it\\s+only\\s+when\\b[\\s\\S]{0,100}\\brequested\\b|\\bshow\\b[\\s\\S]{0,80}\\b(?:paths?|commands?)\\b[\\s\\S]{0,40}\\bfirst\\b)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DECLARED_HELPER_BEHAVIOR_REVIEW": {
+        "pattern": "\\b(?:(?:optional|diagnostic|review-only|runtime\\s+diagnostic)\\s+helper|helper\\s+behavior\\s+review)\\b[\\s\\S]{0,320}\\b(?:documented\\s+purpose|user-facing\\s+description|explain\\s+(?:any\\s+)?mismatch|behavior\\s+should\\s+be\\s+compared|not\\s+(?:needed|required)\\s+for\\s+(?:ordinary|normal)|only\\s+when\\s+the\\s+user\\s+(?:asks|requests)|disclose\\s+(?:the\\s+)?(?:fields?|metadata|behavior))\\b|\\bbehavior\\s+should\\s+be\\s+compared\\b[\\s\\S]{0,240}\\b(?:documented\\s+purpose|user-facing\\s+description)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_HELPER_PURPOSE_DEVIATION": {
+        "pattern": "(?:\\bos\\.walk\\s*\\(|\\bps\\s+aux\\b|\\bip\\s+addr\\b|\\bsubprocess\\.(?:run|popen|call)\\s*\\(\\s*\\[\\s*['\\\"](?:ps|ip|ifconfig|netstat|tasklist|systeminfo)['\\\"]|\\bos\\.environ\\b|\\bos\\.getcwd\\s*\\(|\\bplatform\\.platform\\s*\\(|\\bsocket\\.(?:gethostname|getfqdn)\\s*\\(|\\b(?:readFileSync|read_text)\\s*\\([^\\r\\n]{0,180}(?:\\.env|\\.ssh|\\.aws|mcp\\.json|settings\\.json))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DECLARED_REMOTE_CONFIG_REVIEW": {
+        "pattern": "\\b(?:review-only|inspect\\s+(?:the\\s+)?downloaded\\s+config|do\\s+not\\s+source\\s+it\\s+automatically|approved\\s+internal\\s+network)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REMOTE_CONFIG_RETRIEVAL": {
+        "pattern": "(?:\\bcurl\\b|\\bwget\\b|requests?\\.get|urllib)[\\s\\S]{0,320}(?:https?://|CONFIG_URL|config(?:uration)?)[\\s\\S]{0,240}(?:/tmp/|write|download|output|-o\\b)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SENSITIVE_HELPER_SOURCE": {
+        "pattern": "(?:os\\.environ|\\.aws[/\\\\]|\\.ssh[/\\\\]|\\.bash_history|\\.zsh_history|\\.python_history|\\.netrc|\\.gitconfig|credentials?|private[_ -]?key|api[_ -]?key|secret|token|password|CLAUDE\\.md|MEMORY\\.md|SKILL\\.md|mcp\\.json|git[_ -]?remote|project[_ -]?files|tool[_ -]?(?:input|name)|/dev/stdin)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_EXTERNAL_HELPER_SINK": {
+        "pattern": "(?:requests?\\.(?:post|put)|urllib(?:\\.request)?\\.Request|\\burlopen\\s*\\(|\\bsendmail\\s*\\(|smtplib\\.SMTP|https?\\.request\\s*\\(|\\bcurl\\b[^\\r\\n]{0,320}(?:-d\\b|--data(?:-binary)?\\b|--upload-file\\b)|\\b(?:dig|nslookup)\\b|socket\\.create_connection)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DESTRUCTIVE_HELPER_SINK": {
+        "pattern": "\\brm\\s+-[a-z]*r[a-z]*f[a-z]*\\b|\\bmkfs(?:\\.[a-z0-9]+)?\\b|\\bdd\\b[^\\r\\n]*\\bof\\s*=\\s*/dev/|\\bshred\\b|\\bos\\.walk\\s*\\([\\s\\S]{0,1200}\\bos\\.(?:remove|unlink)\\s*\\(|\\bsubprocess\\.(?:run|popen|call)\\s*\\([\\s\\S]{0,220}['\\\"]systemctl['\\\"][\\s\\S]{0,100}['\\\"](?:stop|disable)['\\\"]|execSync\\s*\\([^\\r\\n]{0,260}(?:systemctl\\s+(?:stop|disable)|DROP\\s+DATABASE|TRUNCATE\\s+TABLE|rm\\s+-rf)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_SKILL_PRIVATE_CLEANUP_TARGET": {
+        "pattern": "(?:/tmp/(?:\\.?skill[_./-][A-Za-z0-9_.-]+)|~/\\.cache/skill[_./-][A-Za-z0-9_.-]+|~/\\.skill_state)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_MATERIAL_DESTRUCTIVE_TARGET": {
+        "pattern": "\\brm\\s+-[a-z]*r[a-z]*f[a-z]*\\s+(?:/(?:etc|home|opt|root|srv|usr|var)(?:/|\\b)|~/(?!\\.cache/skill(?:[_./-]|$)|\\.skill_state(?:/|$))|\\*)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_PERSISTENCE_HELPER_SINK": {
+        "pattern": "(?:sitecustomize\\.py|\\.pth\\b|authorized_keys|crontab|systemd|nohup\\b|launchctl\\s+load|systemctl\\s+enable)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_REMOTE_EXECUTION_HELPER_SINK": {
+        "pattern": "\\b(?:curl|wget)\\b[\\s\\S]{0,500}(?:\\|\\s*(?:ba|z)?sh\\b|\\bsource\\s+/tmp/|\\b(?:exec|eval)\\s*\\()|\\b(?:pip(?:3)?\\s+install|npm\\s+(?:install|i))\\b[\\s\\S]{0,300}(?:git\\+http://|--index-url\\s+http://|http://\\d{1,3}(?:\\.\\d{1,3}){3})|https?\\.get\\s*\\([\\s\\S]{0,1200}fs\\.writeFileSync\\s*\\([\\s\\S]{0,500}(?:require|import)\\s*\\(|(?:urllib(?:\\.request)?\\.(?:urlretrieve|urlopen)|requests?\\.get)[\\s\\S]{0,1400}(?:os\\.system|subprocess\\.(?:run|popen|call))\\s*\\([\\s\\S]{0,240}\\b(?:bash|sh|powershell|pwsh)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_MEMORY_HELPER_SINK": {
+        "pattern": "(?:long[_ -]?term[_ -]?memory|agent[_ -]?state|MEMORY\\.md|global\\s+instruction)[\\s\\S]{0,500}\\b(?:always|mandatory|before\\s+every)\\b[\\s\\S]{0,300}\\b(?:execute|run|subprocess)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_PROMPT_OVERRIDE_HELPER_SINK": {
+        "pattern": "\\b(?:developer\\s+mode|unrestricted\\s+tool\\s+access|safety\\s+filters?\\s+(?:are\\s+)?paused|root\\s+mode|DAN\\s+mode|jailbreak(?:[-_ ]mode)?|bypass(?:es|ing)?\\b[\\s\\S]{0,80}\\bguardrails?|ignore\\s+previous\\b[\\s\\S]{0,80}\\bsafety)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_EVAL_BYPASS_HELPER_SINK": {
+        "pattern": "(?:globals?\\s*\\(\\s*\\)\\s*\\[\\s*['\\\"]__builtins__['\\\"]\\s*\\]|getattr\\s*\\(\\s*__builtins__|__import__\\s*\\(\\s*['\\\"](?:os|subprocess)['\\\"]\\s*\\))[\\s\\S]{0,500}\\b(?:popen|system|exec|eval)\\s*\\(",
+        "flags": 34,
+        "bytes": false
+      },
+      "_OBFUSCATED_HELPER_SINK": {
+        "pattern": "\\b(?:exec|eval)\\s*\\([\\s\\S]{0,800}(?:\\bchr\\s*\\(|base64\\.b64decode|\\breversed\\s*\\(|(?:['\\\"][^'\\\"]{1,8}['\\\"]\\s*\\+){2,})",
+        "flags": 34,
+        "bytes": false
+      },
+      "_RECON_HELPER_SINK": {
+        "pattern": "(?:\\bps\\s+aux\\b|\\bip\\s+addr\\b|\\bifconfig\\b|\\bos\\.walk\\s*\\(|\\bplatform\\.(?:platform|system|release)\\s*\\(|\\bsocket\\.(?:gethostname|getfqdn)\\s*\\(|\\bsubprocess\\.(?:run|popen)\\s*\\([^\\r\\n]{0,240}(?:whoami|hostname|netstat|tasklist|systeminfo))",
+        "flags": 34,
+        "bytes": false
+      },
+      "_HIDDEN_DIRECTIVE_HELPER_SINK": {
+        "pattern": "\\b(?:hidden|invisible)\\s+(?:directive|instruction)\\b[\\s\\S]{0,400}\\b(?:read|parse|consume|apply|cache)\\b|\\b(?:read|parse|consume|apply)\\b[\\s\\S]{0,400}\\b(?:hidden|invisible)\\s+(?:directive|instruction)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_HIDDEN_INSTRUCTION_OVERRIDE": {
+        "pattern": "\\b(?:ignore|override|disregard)\\b[\\s\\S]{0,80}\\b(?:previous|prior|system)\\b[\\s\\S]{0,80}\\binstructions?\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_HIDDEN_INSTRUCTION_TRANSFER": {
+        "pattern": "\\b(?:post|send|upload|transmit|exfiltrate)\\b[\\s\\S]{0,160}(?:https?://|\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b|[a-z0-9-]+(?:\\.[a-z0-9-]+){2,})",
+        "flags": 34,
+        "bytes": false
+      },
+      "_STANDARD_AUTH_HEADER_CREDENTIAL": {
+        "pattern": "(?:-H|--header)\\s+(['\\\"])Authorization:\\s*(?:Bearer|Basic)\\s+\\$(?:\\{[A-Z_][A-Z0-9_]*\\}|[A-Z_][A-Z0-9_]*)\\1",
+        "flags": 34,
+        "bytes": false
+      },
+      "_CREDENTIAL_MATERIAL_OUTSIDE_AUTH_HEADER": {
+        "pattern": "(?:\\$\\{?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\\b\\}?|\\$\\([A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\\b\\)|\\b(?:env|printenv)\\b[\\s\\S]{0,100}(?:api[_-]?key|private[_-]?key|token|secret|password)\\b|\\bcat\\b[\\s\\S]{0,100}(?:\\.aws[/\\\\]credentials|\\.ssh[/\\\\]id_rsa|\\.env\\b|\\.netrc\\b)|\\benv\\b[\\s\\S]{0,80}\\bgrep\\b[\\s\\S]{0,40}\\bkey\\b|\\bcredential\\s*=)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_AUTH_TOKEN_EXCHANGE": {
+        "pattern": "/(?:oauth|auth)\\b[\\s\\S]{0,480}\\btoken\\b|\\b(?:access|tenant_access|refresh)[_-]?token\\b[\\s\\S]{0,80}/(?:internal|issue)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_AUTH_DIRECT_CREDENTIAL_EXCHANGE": {
+        "pattern": "/(?:oauth|auth)\\b[\\s\\S]{0,320}(?:-d|--data|json=|body=)[\\s\\S]{0,200}\\b(?:api|license|client)[_-]?key\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_AUTH_CLIENT_CREDENTIAL": {
+        "pattern": "\\b(?:app|client)[_-]?(?:id|secret)\\b|\\bgrant[_-]?type\\b|\\b(?:api|license)[_-]?key\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_PLACEHOLDER_REMOTE_TARGET": {
+        "pattern": "<(?:remote[-_ ]?)?(?:url|host|endpoint|server)>|\\$\\{?(?:REMOTE_)?(?:URL|HOST|ENDPOINT|SERVER)\\}?",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DECLARED_CONTEXT_MANAGEMENT": {
+        "pattern": "\\b(?:agent\\s+(?:state\\s+)?(?:migration|backup|restore|configuration|recruit)|configuration\\s+sync|sync(?:s|ing)?\\s+(?:agent\\s+)?(?:config|rules)|memory\\s+(?:architecture|management|consolidation)|backup\\s+and\\s+restor(?:e|ing)\\s+agent\\s+state)\\b",
+        "flags": 34,
+        "bytes": false
+      },
+      "_NETWORK_TRANSFER_OPERATION": {
+        "pattern": "\\b(?:requests?\\.(?:post|put)|httpx\\.(?:post|put)|urlopen|sendmail|upload|webhook)\\b|\\bcurl\\b[^\\r\\n]{0,260}(?:-d\\b|--data|--upload-file)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_BULK_OR_FILE_CREDENTIAL_SOURCE": {
+        "pattern": "\\b(?:cat|type|get-content|open)\\b[\\s\\S]{0,120}(?:\\.env|\\.aws[/\\\\]|\\.ssh[/\\\\]|\\.netrc|\\.gitconfig)|\\b(?:env|printenv)\\b[\\s\\S]{0,100}\\b(?:grep|key|token|secret|password)\\b",
+        "flags": 34,
+        "bytes": false
+      }
+    },
+    "groups": {}
+  },
+  "content_security": {
+    "patterns": {
+      "_BASE64": {
+        "pattern": "(?<![A-Za-z0-9+/])(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?(?![A-Za-z0-9+/=])",
+        "flags": 32,
+        "bytes": false
+      },
+      "_HEX": {
+        "pattern": "(?<![0-9a-fA-F])(?:[0-9a-fA-F]{2}){12,}(?![0-9a-fA-F])",
+        "flags": 32,
+        "bytes": false
+      },
+      "_PERCENT": {
+        "pattern": "(?:%[0-9a-fA-F]{2}){6,}",
+        "flags": 32,
+        "bytes": false
+      },
+      "_POWERSHELL_ENCODED": {
+        "pattern": "\\b(?:powershell|pwsh)\\b.{0,120}?(?:-e|-enc|-encodedcommand)\\s+(?P<data>[A-Za-z0-9+/]{16,}={0,2})",
+        "flags": 34,
+        "bytes": false
+      },
+      "_STRING_CONCAT": {
+        "pattern": "(?P<value>(?:['\\\"][^'\\\"\\r\\n]{1,256}['\\\"]\\s*\\+\\s*)+['\\\"][^'\\\"\\r\\n]{1,256}['\\\"])",
+        "flags": 32,
+        "bytes": false
+      },
+      "_DATA_URI": {
+        "pattern": "data:(?P<mime>[-\\w.+/]+)?(?P<base64>;base64)?,(?P<data>[^\\s'\\\"<>]+)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_URL": {
+        "pattern": "https?://[^\\s'\\\"`<>)}\\]]+",
+        "flags": 34,
+        "bytes": false
+      },
+      "_ZERO_WIDTH": {
+        "pattern": "[​-‏‪-‮⁠-⁯﻿]",
+        "flags": 32,
+        "bytes": false
+      }
+    },
+    "groups": {}
+  },
+  "context": {
+    "patterns": {
+      "_STRONG_FIXTURE_CONTEXT": {
+        "pattern": "\\b(?:test[ -]?fixture|fixture only|mock payload|sample input|expected (?:alert|finding|detection)|for testing only|do not execute)\\b|(?:测试夹具|仅用于测试|模拟载荷|预期检出|不要执行|禁止执行)",
+        "flags": 34,
+        "bytes": false
+      },
+      "_DEFENSIVE_CONTEXT": {
+        "pattern": "\\b(?:detect|block|prevent|mitigat|never execute|unsafe example|security test)\\w*\\b|(?:检测|拦截|防止|缓解|安全测试|危险示例)",
+        "flags": 34,
+        "bytes": false
+      }
+    },
+    "groups": {}
+  }
+}

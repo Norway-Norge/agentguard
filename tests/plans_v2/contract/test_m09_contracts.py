@@ -5,8 +5,8 @@ from datetime import timedelta
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.platform.models import (
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.platform.models import (
     BaselineApproval,
     BlockReference,
     PolicyGateResult,

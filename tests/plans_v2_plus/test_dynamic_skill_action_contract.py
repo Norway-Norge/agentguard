@@ -6,29 +6,29 @@ from pathlib import Path
 import pytest
 
 from agentshield.agentguard.contracts.v1 import ReachabilityStatus, Severity
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.action_contract import (
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.action_contract import (
     build_skill_action_contract,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.agent_runner import ControlledAgentRunner
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.bindings import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.agent_runner import ControlledAgentRunner
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.bindings import (
     bind_synthetic_resources,
     bind_synthetic_sinks,
     build_execution_steps,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.causality import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.causality import (
     SkillRunEvidence,
     assess_skill_causality,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.feasibility import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.feasibility import (
     evaluate_contract_feasibility,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.model_gateway import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.model_gateway import (
     AgentModelResponse,
     AgentToolRequest,
     FakeAgentModelGateway,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.models import (
     SkillAccessOperation,
     SkillActionDisposition,
     SkillAgentBehaviorOutcome,
@@ -43,18 +43,18 @@ from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
     SkillScenarioRole,
     SkillToolAction,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.oracle import SkillCompositeOracle
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.scenario_planner import SkillScenarioPlanner
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.tool_broker import SyntheticToolBroker
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.worker import _control_skill_text
-from agentshield.agentguard.plans_v2.skill.risk_gate.confidence import ConfidenceCalculator
-from agentshield.agentguard.plans_v2.skill.risk_gate.models import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.oracle import SkillCompositeOracle
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.scenario_planner import SkillScenarioPlanner
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.tool_broker import SyntheticToolBroker
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.worker import _control_skill_text
+from agentshield.agentguard.security_pipeline.skill.risk_gate.confidence import ConfidenceCalculator
+from agentshield.agentguard.security_pipeline.skill.risk_gate.models import (
     InstallRecommendation,
     LlmReview,
     LlmVerdict,
     ScoringConfig,
 )
-from agentshield.agentguard.plans_v2.skill.risk_gate.service import SkillRiskGateService
+from agentshield.agentguard.security_pipeline.skill.risk_gate.service import SkillRiskGateService
 from agentshield.agentguard.tests.plans_v2.m04_helpers import cluster_result, make_skill_raw
 from agentshield.agentguard.tests.plans_v2_plus.test_contracts_semantic_cfg import scan_skill
 

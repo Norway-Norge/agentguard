@@ -6,10 +6,10 @@ import pytest
 from pydantic import ValidationError
 
 from agentshield.agentguard.contracts.v1 import SourceTrust
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind
-from agentshield.agentguard.plans_v2.evidence import AdapterRegistry, EvidenceService
-from agentshield.agentguard.plans_v2.evidence.cluster import RootCauseClusterer, cluster_key_for
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, GraphNodeKind
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind
+from agentshield.agentguard.security_pipeline.evidence import AdapterRegistry, EvidenceService
+from agentshield.agentguard.security_pipeline.evidence.cluster import RootCauseClusterer, cluster_key_for
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, GraphNodeKind
 from agentshield.agentguard.tests.plans_v2.m02_helpers import make_raw, make_taint_path
 
 

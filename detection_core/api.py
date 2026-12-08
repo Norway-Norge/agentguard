@@ -14,8 +14,8 @@ from agentshield.agentguard.config import Settings, get_settings
 from agentshield.agentguard.detection_core.evaluation.api import create_evaluation_router
 from agentshield.agentguard.detection_core.evaluation.service import AssetRiskEvaluationService
 from agentshield.agentguard.detection_core.evaluation.storage import SQLiteEvaluationRepository
-from agentshield.agentguard.plans_v2.platform.runtime import PlansV2Runtime, build_plans_v2_runtime
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
+from agentshield.agentguard.security_pipeline.platform.runtime import PlansV2Runtime, build_plans_v2_runtime
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
 
 
 @dataclass

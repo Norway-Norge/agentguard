@@ -5,12 +5,12 @@ from datetime import UTC, datetime
 import pytest
 
 from agentshield.agentguard.contracts.v1 import Severity, TaintLabel
-from agentshield.agentguard.plans_v2.common.contracts import TaintPathContract, TaintStep
-from agentshield.agentguard.plans_v2.common.enums import TaintState, TaintStepKind
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.evidence.models import RawAnalyzerFinding
-from agentshield.agentguard.plans_v2.skill.detection import TREATMENT_RULES, treatment_step
-from agentshield.agentguard.plans_v2.skill.risk_gate import (
+from agentshield.agentguard.security_pipeline.common.contracts import TaintPathContract, TaintStep
+from agentshield.agentguard.security_pipeline.common.enums import TaintState, TaintStepKind
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.evidence.models import RawAnalyzerFinding
+from agentshield.agentguard.security_pipeline.skill.detection import TREATMENT_RULES, treatment_step
+from agentshield.agentguard.security_pipeline.skill.risk_gate import (
     HardBlockCode,
     HardBlockStatus,
     InstallRecommendation,

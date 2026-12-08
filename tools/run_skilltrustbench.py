@@ -15,17 +15,17 @@ from typing import Any
 
 from agentshield.agentguard.config import Settings
 from agentshield.agentguard.contracts.v1 import FindingVerification
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.evidence.models import ClusterResult, EvidenceGraph, Finding
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.platform.llm.base import HttpJsonLlmProvider
-from agentshield.agentguard.plans_v2.platform.llm.review.service import DetectionReviewService
-from agentshield.agentguard.plans_v2.platform.llm.review.supply_context import (
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.evidence.models import ClusterResult, EvidenceGraph, Finding
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.platform.llm.base import HttpJsonLlmProvider
+from agentshield.agentguard.security_pipeline.platform.llm.review.service import DetectionReviewService
+from agentshield.agentguard.security_pipeline.platform.llm.review.supply_context import (
     build_supply_chain_review_context,
 )
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
-from agentshield.agentguard.plans_v2.skill.detection import SkillDetectionService
-from agentshield.agentguard.plans_v2.skill.risk_gate import SkillRiskGateService
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
+from agentshield.agentguard.security_pipeline.skill.detection import SkillDetectionService
+from agentshield.agentguard.security_pipeline.skill.risk_gate import SkillRiskGateService
 from agentshield.agentguard.tools.asset_profile import classify_path, print_profile
 
 DEFAULT_DATASET_ROOT = Path(r"F:\SkillTrustBench\expanded-clean\benchmark_full_v1.0")

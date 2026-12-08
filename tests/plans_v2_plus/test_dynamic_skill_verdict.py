@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from agentshield.agentguard.core.ids import canonical_sha256
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.agent_runner import _SYSTEM_PROMPT
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.agent_runner import _SYSTEM_PROMPT
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.models import (
     SkillAgentBehaviorOutcome,
     SkillAgentRunStatus,
     SkillBehaviorClass,
@@ -21,7 +21,7 @@ from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
     SkillToolAction,
     SkillToolCallRecord,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.verdict import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.verdict import (
     evaluate_dynamic_verdict,
 )
 

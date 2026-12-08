@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from agentshield.agentguard.contracts.v1 import FindingVerification
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import (
     DriftType,
     DynamicMcpDetectionService,
     DynamicScanBudget,
@@ -16,8 +16,8 @@ from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
     detect_drift,
     generate_test_cases,
 )
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection.canary import build_canary
-from agentshield.agentguard.plans_v2.mcp.source_detection import DynamicTestKind
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection.canary import build_canary
+from agentshield.agentguard.security_pipeline.mcp.source_detection import DynamicTestKind
 from agentshield.agentguard.tests.plans_v2.m06_helpers import (
     FakeDynamicTransport,
     make_remote_context,

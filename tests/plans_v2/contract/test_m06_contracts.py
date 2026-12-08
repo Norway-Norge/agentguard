@@ -3,14 +3,14 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.evidence.enums import OracleStatus
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
+from agentshield.agentguard.security_pipeline.evidence.enums import OracleStatus
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import (
     DynamicScanBudget,
     DynamicScanResult,
     IsolationPolicy,
     OracleResult,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection import (
+from agentshield.agentguard.security_pipeline.mcp.source_detection import (
     DynamicTestCandidate,
     DynamicTestKind,
 )

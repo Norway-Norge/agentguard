@@ -4,13 +4,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from agentshield.agentguard.contracts.v1.base import JsonValue
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.input_context.models import (
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.input_context.models import (
     RemoteAuthorization,
     RemoteTargetRequest,
     UnifiedInputContext,
 )
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import (
     AssetPage,
     CleanupResult,
     ExecutionAuthorization,

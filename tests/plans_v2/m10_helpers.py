@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from agentshield.agentguard.core.ids import canonical_sha256
-from agentshield.agentguard.plans_v2.acceptance import (
+from agentshield.agentguard.security_pipeline.acceptance import (
     AcceptanceService,
     CheckResult,
     EvidenceRecord,
@@ -9,22 +9,22 @@ from agentshield.agentguard.plans_v2.acceptance import (
     ModuleAcceptance,
     MvpAcceptance,
 )
-from agentshield.agentguard.plans_v2.acceptance.end_to_end import compare_reports
-from agentshield.agentguard.plans_v2.acceptance.integration import (
+from agentshield.agentguard.security_pipeline.acceptance.end_to_end import compare_reports
+from agentshield.agentguard.security_pipeline.acceptance.integration import (
     architecture_check,
     report_gate_check,
     traceability_check,
 )
-from agentshield.agentguard.plans_v2.acceptance.models import MvpArea
-from agentshield.agentguard.plans_v2.acceptance.security import (
+from agentshield.agentguard.security_pipeline.acceptance.models import MvpArea
+from agentshield.agentguard.security_pipeline.acceptance.security import (
     dynamic_template_check,
     queue_isolation_check,
 )
-from agentshield.agentguard.plans_v2.common.enums import ModuleId
-from agentshield.agentguard.plans_v2.governance.models import ReleaseStage
-from agentshield.agentguard.plans_v2.governance.release import ReleaseGovernance
-from agentshield.agentguard.plans_v2.platform.application import PolicyGate
-from agentshield.agentguard.plans_v2.platform.reporting import ReportGenerator
+from agentshield.agentguard.security_pipeline.common.enums import ModuleId
+from agentshield.agentguard.security_pipeline.governance.models import ReleaseStage
+from agentshield.agentguard.security_pipeline.governance.release import ReleaseGovernance
+from agentshield.agentguard.security_pipeline.platform.application import PolicyGate
+from agentshield.agentguard.security_pipeline.platform.reporting import ReportGenerator
 from agentshield.agentguard.tests.plans_v2.m08_helpers import NOW, bundle, candidate, registry
 from agentshield.agentguard.tests.plans_v2.m09_helpers import skill_result
 

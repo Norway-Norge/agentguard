@@ -6,11 +6,11 @@ from pathlib import Path
 import pytest
 
 from agentshield.agentguard.contracts.v1 import Severity
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.governance.calibration import CalibrationService
-from agentshield.agentguard.plans_v2.governance.models import CalibrationRecord, CalibrationSource, RuleKind
-from agentshield.agentguard.plans_v2.governance.registry import RuleRegistry
-from agentshield.agentguard.plans_v2.governance.workflow import (
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.governance.calibration import CalibrationService
+from agentshield.agentguard.security_pipeline.governance.models import CalibrationRecord, CalibrationSource, RuleKind
+from agentshield.agentguard.security_pipeline.governance.registry import RuleRegistry
+from agentshield.agentguard.security_pipeline.governance.workflow import (
     REVIEW_CHECKLIST,
     RULE_DEVELOPMENT_TEMPLATE,
     RuleDevelopmentGate,

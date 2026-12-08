@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.entrypoint import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.entrypoint import (
     McpTransport,
     discover_http_endpoint_hints,
     has_network_listener_hint,
     resolve_transport,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import (
     DynamicEntrypointVariant,
     DynamicNeed,
     DynamicPreflight,
@@ -19,7 +19,7 @@ from agentshield.agentguard.plans_v2.dynamic_runtime.models import (
     ExecutionEligibility,
     TransportProofLevel,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.sandbox import StructuredEntrypoint
+from agentshield.agentguard.security_pipeline.dynamic_runtime.sandbox import StructuredEntrypoint
 
 
 @pytest.mark.parametrize(

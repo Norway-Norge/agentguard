@@ -5,12 +5,12 @@ from typing import Any
 
 import pytest
 
-from agentshield.agentguard.plans_v2.common.enums import DetectionMode, TargetType
-from agentshield.agentguard.plans_v2.input_context.models import (
+from agentshield.agentguard.security_pipeline.common.enums import DetectionMode, TargetType
+from agentshield.agentguard.security_pipeline.input_context.models import (
     McpObjectKind,
     ResolutionStatus,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection import (
+from agentshield.agentguard.security_pipeline.mcp.source_detection import (
     DynamicCandidateLifecycle,
     McpDeploymentUnitDiscovery,
     McpObjectBinding,
@@ -19,20 +19,20 @@ from agentshield.agentguard.plans_v2.mcp.source_detection import (
     OwnershipStatus,
     RepositoryScanStatus,
 )
-from agentshield.agentguard.plans_v2.platform.executors import StaticScanExecutor
-from agentshield.agentguard.plans_v2.platform.llm.advice.service import ResolutionAdviceService
-from agentshield.agentguard.plans_v2.platform.llm.base import LlmPurpose
-from agentshield.agentguard.plans_v2.platform.llm.review.schemas import LlmReviewStatus
-from agentshield.agentguard.plans_v2.platform.llm.review.service import DetectionReviewService
-from agentshield.agentguard.plans_v2.platform.models import (
+from agentshield.agentguard.security_pipeline.platform.executors import StaticScanExecutor
+from agentshield.agentguard.security_pipeline.platform.llm.advice.service import ResolutionAdviceService
+from agentshield.agentguard.security_pipeline.platform.llm.base import LlmPurpose
+from agentshield.agentguard.security_pipeline.platform.llm.review.schemas import LlmReviewStatus
+from agentshield.agentguard.security_pipeline.platform.llm.review.service import DetectionReviewService
+from agentshield.agentguard.security_pipeline.platform.models import (
     QueueName,
     ScanTask,
     TaskBudget,
     TaskStatus,
 )
-from agentshield.agentguard.plans_v2.platform.reporting import ReportGenerator
-from agentshield.agentguard.plans_v2.platform.staging import StagedInputStore
-from agentshield.agentguard.plans_v2.platform.versions import ExecutableRuleBundleRegistry
+from agentshield.agentguard.security_pipeline.platform.reporting import ReportGenerator
+from agentshield.agentguard.security_pipeline.platform.staging import StagedInputStore
+from agentshield.agentguard.security_pipeline.platform.versions import ExecutableRuleBundleRegistry
 from agentshield.agentguard.tests.plans_v2.m05_helpers import make_mcp_context
 
 

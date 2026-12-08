@@ -9,24 +9,24 @@ from uuid import uuid4
 
 import pytest
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import DynamicProfile
-from agentshield.agentguard.plans_v2.dynamic_runtime.probe import McpStdioProbe
-from agentshield.agentguard.plans_v2.dynamic_runtime.sandbox import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import DynamicProfile
+from agentshield.agentguard.security_pipeline.dynamic_runtime.probe import McpStdioProbe
+from agentshield.agentguard.security_pipeline.dynamic_runtime.sandbox import (
     DockerSandboxPolicy,
     StructuredEntrypoint,
     build_docker_run_command,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.worker import DynamicMcpWorker
-from agentshield.agentguard.plans_v2.skill.detection.command_graph import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.worker import DynamicMcpWorker
+from agentshield.agentguard.security_pipeline.skill.detection.command_graph import (
     COMMAND_GRAPH_PARSER_VERSION,
     CommandGraphExecutionStrategy,
     parse_command_graph,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.command_impact import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.command_impact import (
     CommandImpactRunner,
     runtime_image_has_command_bundle,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.models import (
     CommandArtifact,
     CommandImpactProofLevel,
     HumanDelegatedCommandContract,

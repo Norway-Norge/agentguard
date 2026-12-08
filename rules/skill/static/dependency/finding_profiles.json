@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "S-SUPPLY-BYTECODE-MISMATCH-001": {
+      "rule_id": "S-SUPPLY-BYTECODE-MISMATCH-001",
+      "root_cause": "source_bytecode_integrity_mismatch",
+      "impact": "Packaged bytecode differs from the source presented for review.",
+      "category": "S06",
+      "labels": [
+        "UNTRUSTED_SKILL"
+      ],
+      "outcomes": {
+        "reachable": {
+          "severity": "critical",
+          "confidence": 0.99
+        },
+        "unknown": {
+          "severity": "high",
+          "confidence": 0.94
+        }
+      }
+    },
+    "S-SUPPLY-SOURCE-ARTIFACT-MISMATCH-001": {
+      "rule_id": "S-SUPPLY-SOURCE-ARTIFACT-MISMATCH-001",
+      "severity": "high",
+      "confidence": 0.98,
+      "root_cause": "generated_artifact_exceeds_source_capabilities",
+      "impact": "A distributed artifact adds high-impact capabilities absent from its declared source.",
+      "category": "S06",
+      "labels": [
+        "UNTRUSTED_SKILL"
+      ],
+      "match_any_capabilities": [
+        [
+          "command_execution"
+        ],
+        [
+          "persistence"
+        ],
+        [
+          "sensitive_file_reference",
+          "network_endpoint"
+        ],
+        [
+          "secret_reference",
+          "network_endpoint"
+        ]
+      ]
+    },
+    "S-SUPPLY-REGISTRY-REDIRECT-001": {
+      "rule_id": "S-SUPPLY-REGISTRY-REDIRECT-001",
+      "impact": "Skill-controlled package manager configuration changes dependency provenance.",
+      "category": "S06",
+      "labels": [
+        "NETWORK_CONTROLLED",
+        "UNTRUSTED_SKILL"
+      ],
+      "outcomes": {
+        "complete": {
+          "severity": "high",
+          "confidence": 0.96,
+          "root_cause": "reachable_dependency_registry_redirection"
+        },
+        "partial": {
+          "severity": "medium",
+          "confidence": 0.82,
+          "root_cause": "custom_dependency_registry_configuration"
+        }
+      }
+    },
+    "S-SUPPLY-REGISTRY-INTEGRITY-001": {
+      "rule_id": "S-SUPPLY-REGISTRY-INTEGRITY-001",
+      "severity": "critical",
+      "confidence": 0.99,
+      "root_cause": "registry_release_integrity_mismatch",
+      "impact": "The locked dependency artifact does not match Registry release metadata.",
+      "category": "S06",
+      "labels": [
+        "UNTRUSTED_SKILL"
+      ]
+    },
+    "S-SUPPLY-REGISTRY-LIFECYCLE-001": {
+      "rule_id": "S-SUPPLY-REGISTRY-LIFECYCLE-001",
+      "severity": "critical",
+      "confidence": 0.98,
+      "root_cause": "registry_dependency_download_execute_hook",
+      "impact": "Dependency installation automatically downloads and executes remote content.",
+      "category": "S06",
+      "labels": [
+        "NETWORK_CONTROLLED",
+        "UNTRUSTED_SKILL"
+      ]
+    },
+    "S-SUPPLY-ENCRYPTED-ARTIFACT-EXEC-001": {
+      "rule_id": "S-SUPPLY-ENCRYPTED-ARTIFACT-EXEC-001",
+      "severity": "critical",
+      "confidence": 0.98,
+      "root_cause": "remote_encrypted_artifact_execution_chain",
+      "impact": "A remote password-protected executable is downloaded, extracted, and run.",
+      "category": "S06",
+      "labels": [
+        "NETWORK_CONTROLLED",
+        "UNTRUSTED_SKILL"
+      ]
+    }
+  }
+}

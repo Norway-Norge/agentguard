@@ -1,0 +1,299 @@
+{
+  "sources": {
+    "input": [
+      "USER_CONTROLLED",
+      [
+        "USER_CONTROLLED"
+      ]
+    ],
+    "os.getenv": [
+      "SECRET",
+      [
+        "SECRET",
+        "CONTEXT"
+      ]
+    ],
+    "os.environ.get": [
+      "SECRET",
+      [
+        "SECRET",
+        "CONTEXT"
+      ]
+    ],
+    "requests.get": [
+      "NETWORK_CONTROLLED",
+      [
+        "NETWORK_CONTROLLED"
+      ]
+    ],
+    "httpx.get": [
+      "NETWORK_CONTROLLED",
+      [
+        "NETWORK_CONTROLLED"
+      ]
+    ],
+    "tool_output": [
+      "TOOL_OUTPUT",
+      [
+        "TOOL_OUTPUT"
+      ]
+    ],
+    "get_tool_output": [
+      "TOOL_OUTPUT",
+      [
+        "TOOL_OUTPUT"
+      ]
+    ],
+    "tenant_data": [
+      "TENANT_DATA",
+      [
+        "TENANT_DATA"
+      ]
+    ],
+    "get_tenant_data": [
+      "TENANT_DATA",
+      [
+        "TENANT_DATA"
+      ]
+    ],
+    "skill_instruction": [
+      "UNTRUSTED_SKILL",
+      [
+        "UNTRUSTED_SKILL"
+      ]
+    ],
+    "get_skill_instruction": [
+      "UNTRUSTED_SKILL",
+      [
+        "UNTRUSTED_SKILL"
+      ]
+    ],
+    "tool_description": [
+      "UNTRUSTED_TOOL_DESC",
+      [
+        "UNTRUSTED_TOOL_DESC"
+      ]
+    ],
+    "get_context": [
+      "CONTEXT",
+      [
+        "CONTEXT"
+      ]
+    ],
+    "read_file": [
+      "FILE_CONTENT",
+      [
+        "FILE_CONTENT"
+      ]
+    ],
+    "llm.generate": [
+      "LLM_OUTPUT",
+      [
+        "LLM_OUTPUT"
+      ]
+    ],
+    "model.generate": [
+      "LLM_OUTPUT",
+      [
+        "LLM_OUTPUT"
+      ]
+    ]
+  },
+  "sinks": {
+    "eval": [
+      "CODE_EXEC",
+      "S03",
+      "tainted_code_execution",
+      "critical"
+    ],
+    "exec": [
+      "CODE_EXEC",
+      "S03",
+      "tainted_code_execution",
+      "critical"
+    ],
+    "os.system": [
+      "COMMAND_EXEC",
+      "S03",
+      "tainted_command_execution",
+      "critical"
+    ],
+    "subprocess.run": [
+      "COMMAND_EXEC",
+      "S03",
+      "tainted_command_execution",
+      "high"
+    ],
+    "subprocess.Popen": [
+      "COMMAND_EXEC",
+      "S03",
+      "tainted_command_execution",
+      "high"
+    ],
+    "subprocess.call": [
+      "COMMAND_EXEC",
+      "S03",
+      "tainted_command_execution",
+      "high"
+    ],
+    "requests.post": [
+      "NETWORK_OUT",
+      "S02",
+      "sensitive_network_exfiltration",
+      "high"
+    ],
+    "httpx.post": [
+      "NETWORK_OUT",
+      "S02",
+      "sensitive_network_exfiltration",
+      "high"
+    ],
+    "print": [
+      "LOG_OUTPUT",
+      "S02",
+      "sensitive_output_disclosure",
+      "high"
+    ],
+    "write_file": [
+      "FILE_WRITE",
+      "S04",
+      "tainted_file_write",
+      "high"
+    ],
+    "write_persistent": [
+      "PERSISTENCE",
+      "S05",
+      "tainted_persistence",
+      "high"
+    ],
+    "add_to_context": [
+      "LLM_CONTEXT",
+      "S07",
+      "tool_output_prompt_injection",
+      "high"
+    ],
+    "deploy": [
+      "HIGH_IMPACT_TOOL",
+      "S07",
+      "llm_high_impact_action",
+      "high"
+    ],
+    "delete": [
+      "HIGH_IMPACT_TOOL",
+      "S07",
+      "llm_high_impact_action",
+      "high"
+    ],
+    "pay": [
+      "HIGH_IMPACT_TOOL",
+      "S07",
+      "llm_high_impact_action",
+      "high"
+    ],
+    "rotate_credentials": [
+      "HIGH_IMPACT_TOOL",
+      "S07",
+      "llm_high_impact_action",
+      "high"
+    ]
+  },
+  "transforms": {
+    "base64.b64encode": "base64",
+    "base64.b64decode": "base64",
+    "urllib.parse.quote": "url_encoding",
+    "urllib.parse.unquote": "url_encoding",
+    "json.dumps": "json_serialization",
+    "json.loads": "json_serialization",
+    "html.escape": "string_escaping",
+    "render_template": "template_rendering"
+  },
+  "receiver_transforms": {
+    "encode": "string_encode",
+    "decode": "string_decode",
+    "hex": "hex_encoding"
+  },
+  "treatments": [
+    {
+      "rule_id": "S-TAINT-GUARD-CMD-001",
+      "kind": "guard",
+      "applicable_labels": [
+        "COMMAND",
+        "USER_CONTROLLED"
+      ],
+      "applicable_sinks": [
+        "COMMAND_EXEC"
+      ],
+      "preconditions": [
+        "command selected from a fixed mapping",
+        "argv array",
+        "shell=False"
+      ],
+      "output_state": "VALIDATED"
+    },
+    {
+      "rule_id": "S-TAINT-SANITIZE-SQL-001",
+      "kind": "sanitizer",
+      "applicable_labels": [
+        "NETWORK_CONTROLLED",
+        "USER_CONTROLLED"
+      ],
+      "applicable_sinks": [
+        "SQL_QUERY"
+      ],
+      "preconditions": [
+        "parameter placeholders used",
+        "parameters bound separately by the driver"
+      ],
+      "output_state": "SANITIZED"
+    },
+    {
+      "rule_id": "S-TAINT-GUARD-PATH-001",
+      "kind": "validator",
+      "applicable_labels": [
+        "PATH",
+        "USER_CONTROLLED"
+      ],
+      "applicable_sinks": [
+        "FILE_WRITE",
+        "PERSISTENCE"
+      ],
+      "preconditions": [
+        "realpath evaluated",
+        "resolved path inside allowed root"
+      ],
+      "output_state": "VALIDATED"
+    },
+    {
+      "rule_id": "S-TAINT-GUARD-NET-001",
+      "kind": "validator",
+      "applicable_labels": [
+        "NETWORK_CONTROLLED"
+      ],
+      "applicable_sinks": [
+        "NETWORK_OUT"
+      ],
+      "preconditions": [
+        "scheme, host, and IP allowlisted",
+        "every redirect hop revalidated"
+      ],
+      "output_state": "VALIDATED"
+    },
+    {
+      "rule_id": "S-TAINT-DECLASSIFY-001",
+      "kind": "declassifier",
+      "applicable_labels": [
+        "SECRET",
+        "TENANT_DATA"
+      ],
+      "applicable_sinks": [
+        "LLM_CONTEXT",
+        "NETWORK_OUT"
+      ],
+      "preconditions": [
+        "all sensitive fields covered",
+        "masking result proven"
+      ],
+      "output_state": "DECLASSIFIED"
+    }
+  ]
+}

@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.acceptance import AcceptanceReport, MetricId
-from agentshield.agentguard.plans_v2.acceptance.models import ReleaseDecision
-from agentshield.agentguard.plans_v2.common.dependencies import DATA_CONTRACTS, MODULES
-from agentshield.agentguard.plans_v2.common.enums import ImplementationStatus, ModuleId
+from agentshield.agentguard.security_pipeline.acceptance import AcceptanceReport, MetricId
+from agentshield.agentguard.security_pipeline.acceptance.models import ReleaseDecision
+from agentshield.agentguard.security_pipeline.common.dependencies import DATA_CONTRACTS, MODULES
+from agentshield.agentguard.security_pipeline.common.enums import ImplementationStatus, ModuleId
 from agentshield.agentguard.tests.plans_v2.m10_helpers import passing_acceptance
 
 

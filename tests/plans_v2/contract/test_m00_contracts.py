@@ -6,12 +6,12 @@ import pytest
 from pydantic import ValidationError
 
 from agentshield.agentguard.contracts.v1 import SourceTrust, TaintLabel
-from agentshield.agentguard.plans_v2.common.contracts import (
+from agentshield.agentguard.security_pipeline.common.contracts import (
     TaintEndpoint,
     TaintPathContract,
     TaintStep,
 )
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind
 
 
 def _endpoint(*, endpoint_type: str, label: TaintLabel) -> TaintEndpoint:

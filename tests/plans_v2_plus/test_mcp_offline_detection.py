@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.agentguard.plans_v2.mcp.offline_detection import (
+from agentshield.agentguard.security_pipeline.mcp.offline_detection import (
     McpConfigDetectionService,
     McpTranscriptDetectionService,
 )

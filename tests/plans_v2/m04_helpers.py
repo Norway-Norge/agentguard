@@ -8,17 +8,17 @@ from agentshield.agentguard.contracts.v1 import (
     SourceTrust,
     TaintLabel,
 )
-from agentshield.agentguard.plans_v2.common.contracts import TaintEndpoint, TaintPathContract, TaintStep
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
-from agentshield.agentguard.plans_v2.evidence import EvidenceService
-from agentshield.agentguard.plans_v2.evidence.enums import AnalysisCompleteness, AnalyzerEngine
-from agentshield.agentguard.plans_v2.evidence.models import (
+from agentshield.agentguard.security_pipeline.common.contracts import TaintEndpoint, TaintPathContract, TaintStep
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
+from agentshield.agentguard.security_pipeline.evidence import EvidenceService
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalysisCompleteness, AnalyzerEngine
+from agentshield.agentguard.security_pipeline.evidence.models import (
     ClusterResult,
     Finding,
     OriginalLocation,
     RawAnalyzerFinding,
 )
-from agentshield.agentguard.plans_v2.skill.risk_gate import BaselineEntry
+from agentshield.agentguard.security_pipeline.skill.risk_gate import BaselineEntry
 
 TARGET_HASH = "4" * 64
 

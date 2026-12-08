@@ -6,42 +6,42 @@ from typing import Any
 import httpx
 import pytest
 
-from agentshield.agentguard.plans_v2.common.enums import IntentDisposition
-from agentshield.agentguard.plans_v2.evidence.fusion_plus import PlusEvidenceFusionService
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.platform.llm.advice.prompts import ADVICE_SYSTEM_PROMPT
-from agentshield.agentguard.plans_v2.platform.llm.advice.schemas import LlmAdviceStatus
-from agentshield.agentguard.plans_v2.platform.llm.advice.service import ResolutionAdviceService
-from agentshield.agentguard.plans_v2.platform.llm.base import (
+from agentshield.agentguard.security_pipeline.common.enums import IntentDisposition
+from agentshield.agentguard.security_pipeline.evidence.fusion_plus import PlusEvidenceFusionService
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.platform.llm.advice.prompts import ADVICE_SYSTEM_PROMPT
+from agentshield.agentguard.security_pipeline.platform.llm.advice.schemas import LlmAdviceStatus
+from agentshield.agentguard.security_pipeline.platform.llm.advice.service import ResolutionAdviceService
+from agentshield.agentguard.security_pipeline.platform.llm.base import (
     HttpJsonLlmProvider,
     LlmPurpose,
     classify_llm_error,
 )
-from agentshield.agentguard.plans_v2.platform.llm.review.mcp_prompts import (
+from agentshield.agentguard.security_pipeline.platform.llm.review.mcp_prompts import (
     MCP_REVIEW_PROMPT_VERSION,
     MCP_REVIEW_SYSTEM_PROMPT,
 )
-from agentshield.agentguard.plans_v2.platform.llm.review.prompts import (
+from agentshield.agentguard.security_pipeline.platform.llm.review.prompts import (
     REVIEW_PROMPT_VERSION,
     REVIEW_SYSTEM_PROMPT,
 )
-from agentshield.agentguard.plans_v2.platform.llm.review.schemas import (
+from agentshield.agentguard.security_pipeline.platform.llm.review.schemas import (
     LlmDetectionReview,
     LlmDetectionReviewBatch,
     LlmReviewStatus,
     LlmReviewVerdict,
 )
-from agentshield.agentguard.plans_v2.platform.llm.review.service import DetectionReviewService
-from agentshield.agentguard.plans_v2.platform.models import (
+from agentshield.agentguard.security_pipeline.platform.llm.review.service import DetectionReviewService
+from agentshield.agentguard.security_pipeline.platform.models import (
     ScanEvidenceBundle,
     ScanTask,
     StoredScanResult,
     TaskBudget,
 )
-from agentshield.agentguard.plans_v2.platform.reporting import ReportGenerator
-from agentshield.agentguard.plans_v2.skill.detection import SkillDetectionService
-from agentshield.agentguard.plans_v2.skill.risk_gate import SkillRiskGateService
-from agentshield.agentguard.plans_v2.skill.risk_gate.models import (
+from agentshield.agentguard.security_pipeline.platform.reporting import ReportGenerator
+from agentshield.agentguard.security_pipeline.skill.detection import SkillDetectionService
+from agentshield.agentguard.security_pipeline.skill.risk_gate import SkillRiskGateService
+from agentshield.agentguard.security_pipeline.skill.risk_gate.models import (
     GatePolicyMode,
     InstallRecommendation,
     LlmVerdict,

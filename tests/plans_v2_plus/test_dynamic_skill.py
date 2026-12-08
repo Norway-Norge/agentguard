@@ -14,48 +14,48 @@ from fastapi.testclient import TestClient
 
 from agentshield.agentguard.contracts.v1 import TaintLabel
 from agentshield.agentguard.core.ids import canonical_sha256
-from agentshield.agentguard.plans_v2.common.enums import IntentDisposition, ProofLevel
-from agentshield.agentguard.plans_v2.dynamic_runtime.capabilities import RuntimeCapabilities
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import (
+from agentshield.agentguard.security_pipeline.common.enums import IntentDisposition, ProofLevel
+from agentshield.agentguard.security_pipeline.dynamic_runtime.capabilities import RuntimeCapabilities
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import (
     DynamicJobStatus,
     DynamicProfile,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.process_lock import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.process_lock import (
     DynamicWorkerAlreadyRunningError,
     DynamicWorkerProcessLock,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.sandbox import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.sandbox import (
     DockerSandboxPolicy,
     StructuredEntrypoint,
     build_docker_run_command,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.state_machine import DynamicJobStateMachine
-from agentshield.agentguard.plans_v2.dynamic_runtime.storage import SQLiteDynamicJobStore
-from agentshield.agentguard.plans_v2.dynamic_runtime.worker import DynamicMcpWorker
-from agentshield.agentguard.plans_v2.platform.llm.advice.service import ResolutionAdviceService
-from agentshield.agentguard.plans_v2.platform.runtime import build_plans_v2_runtime
-from agentshield.agentguard.plans_v2.skill.dynamic_detection import candidates as candidate_module
-from agentshield.agentguard.plans_v2.skill.dynamic_detection import code_probe as code_probe_module
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.agent_runner import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.state_machine import DynamicJobStateMachine
+from agentshield.agentguard.security_pipeline.dynamic_runtime.storage import SQLiteDynamicJobStore
+from agentshield.agentguard.security_pipeline.dynamic_runtime.worker import DynamicMcpWorker
+from agentshield.agentguard.security_pipeline.platform.llm.advice.service import ResolutionAdviceService
+from agentshield.agentguard.security_pipeline.platform.runtime import build_plans_v2_runtime
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection import candidates as candidate_module
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection import code_probe as code_probe_module
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.agent_runner import (
     ControlledAgentRunner,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.causality import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.causality import (
     SkillRunEvidence,
     assess_skill_causality,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.code_probe import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.code_probe import (
     SkillCodeProbe,
     SkillCodeProbeError,
     SkillCodeProbeResult,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.model_gateway import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.model_gateway import (
     AgentModelResponse,
     AgentModelSchemaError,
     AgentToolRequest,
     FakeAgentModelGateway,
     HttpAgentModelGateway,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.models import (
     SkillCanaryTrace,
     SkillCanaryTraceEdge,
     SkillCanaryTraceNode,
@@ -78,23 +78,23 @@ from agentshield.agentguard.plans_v2.skill.dynamic_detection.models import (
     SkillTaintState,
     SkillToolAction,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.oracle import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.oracle import (
     SkillCompositeOracle,
     highest_level,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.preflight import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.preflight import (
     SkillDynamicPreflightService,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.runtime_policy import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.runtime_policy import (
     SkillRuntimePolicy,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.scenario_planner import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.scenario_planner import (
     SkillScenarioPlanner,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.tool_broker import (
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.tool_broker import (
     SyntheticToolBroker,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.worker import SkillDynamicWorker
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.worker import SkillDynamicWorker
 
 _HASH = "a" * 64
 
@@ -397,7 +397,7 @@ def test_code_candidates_cover_structured_lifecycle_entrypoints(
     expected_kind: str,
     phase: str,
 ) -> None:
-    from agentshield.agentguard.plans_v2.input_context.models import EntryPointKind
+    from agentshield.agentguard.security_pipeline.input_context.models import EntryPointKind
 
     finding = SimpleNamespace(
         active=True,
@@ -2614,7 +2614,7 @@ def test_http_model_gateway_retries_transient_transport_errors(
 
     monkeypatch.setattr(httpx, "post", post)
     monkeypatch.setattr(
-        "agentshield.agentguard.plans_v2.skill.dynamic_detection.model_gateway.time.sleep",
+        "agentshield.agentguard.security_pipeline.skill.dynamic_detection.model_gateway.time.sleep",
         lambda _seconds: None,
     )
 

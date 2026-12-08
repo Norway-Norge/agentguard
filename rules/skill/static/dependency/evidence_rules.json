@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "S-SUPPLY-CONTAINER-EVASION-001",
+      "required_evidence": ["file_type_mismatch", "dangerous_executable_member"],
+      "severity": "high",
+      "confidence": 0.97,
+      "category": "S06",
+      "root_cause": "hidden_executable_in_disguised_container",
+      "impact": "A disguised container carries executable content outside its declared file type.",
+      "signals": ["file_type_mismatch", "archive_container", "hidden_executable_member"],
+      "labels": ["UNTRUSTED_SKILL"]
+    }
+  ]
+}

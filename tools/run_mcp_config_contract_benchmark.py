@@ -18,8 +18,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from agentshield.agentguard.plans_v2.mcp.offline_detection import McpConfigDetectionService
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT
+from agentshield.agentguard.security_pipeline.mcp.offline_detection import McpConfigDetectionService
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT
 
 BENCHMARK_VERSION = "1.0.0"
 GENERATOR_VERSION = "1.0.0"

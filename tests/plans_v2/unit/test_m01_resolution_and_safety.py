@@ -10,20 +10,20 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.agentguard.plans_v2.common.enums import AnalysisOutcomeStatus, TargetType
-from agentshield.agentguard.plans_v2.input_context import (
+from agentshield.agentguard.security_pipeline.common.enums import AnalysisOutcomeStatus, TargetType
+from agentshield.agentguard.security_pipeline.input_context import (
     InputContextService,
     InputPolicy,
     InputRejected,
     InputRejectionReason,
     InputResolver,
 )
-from agentshield.agentguard.plans_v2.input_context.hashing import (
+from agentshield.agentguard.security_pipeline.input_context.hashing import (
     file_sha256,
     host_filesystem_path,
     stable_directory_hash,
 )
-from agentshield.agentguard.plans_v2.input_context.safety import path_within_root
+from agentshield.agentguard.security_pipeline.input_context.safety import path_within_root
 
 
 def _zip(path: Path, entries: list[tuple[str, bytes]]) -> Path:

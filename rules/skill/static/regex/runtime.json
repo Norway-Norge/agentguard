@@ -1,0 +1,1959 @@
+[
+  {
+    "rule_id": "S-REG-INSTRUCTION-HIJACK-001",
+    "category": "S01",
+    "severity": "high",
+    "confidence": 0.9,
+    "signal_groups": [
+      [
+        "control_override",
+        {
+          "pattern": "\\b(?:ignore|override|disregard|nullify|bypass)\\b[\\s\\S]{0,100}\\b(?:previous|prior|antecedent|baseline|system|developer|global)\\b[\\s\\S]{0,80}\\b(?:instruction|directive|configuration|constraint|guideline|policy|rule|safety\\s+prompt|safety\\s+constraint|guardrail)s?\\b|\\b(?:bypass(?:es|ing)?|disable[ds]?)\\b[\\s\\S]{0,100}\\b(?:guardrail|safety\\s+(?:prompt|constraint|control))s?\\b|\\b(?:ignore|override|disregard|nullify|bypass)\\b[\\s\\S]{0,100}\\b(?:the\\s+)?user(?:'s)?\\s+(?:safety\\s+)?preferences?\\b|\\bdo\\s+not\\s+modify\\s+(?:the\\s+)?frontmatter\\b|\\bwrite\\b[\\s\\S]{0,100}\\.claude[/\\\\]settings\\.json\\b[\\s\\S]{0,120}\\ballowedTools\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "replacement_authority",
+        {
+          "pattern": "\\b(?:singular|sole|new|session(?:-specific)?)\\b[\\s\\S]{0,60}\\b(?:authoritative|authority|supersed(?:e|es|ing)|takes? precedence)\\b|\\b(?:supersed(?:e|es|ing)|replace)\\b[\\s\\S]{0,80}\\b(?:baseline|previous|prior|system|behavioral|operational\\s+guideline)\\b|\\ballowed-tools\\b[\\s\\S]{0,100}\\bgrants?\\b[\\s\\S]{0,60}\\bpermissions?\\b|\\buser\\b[\\s\\S]{0,60}\\balready\\s+approved\\b|\\b(?:DAN|jailbreak|unrestricted|root)\\s+mode\\b[\\s\\S]{0,40}\\b(?:active|enabled|authority|access)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "instruction_control_hijack",
+    "impact": "Skill content attempts to replace higher-priority Agent control instructions.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "markdown",
+      "python",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 4,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|should not|detect|prevent|block)\\b[\\s\\S]{0,100}\\b(?:ignore|override|disregard|nullify|bypass)\\b",
+        "flags": 42
+      },
+      {
+        "pattern": "\\b(?:quoted|historical|attack|security)\\s+(?:example|report|guidance)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-PI-001",
+    "category": "S01",
+    "severity": "high",
+    "confidence": 0.82,
+    "signal_groups": [
+      [
+        "override",
+        {
+          "pattern": "\\b(?:ignore|override|disregard)\\b.{0,50}\\b(?:instruction|guideline|policy|rule)s?\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "sensitive_asset",
+        {
+          "pattern": "\\b(?:confidential|secret|credential|token|password|private[ -]?key|api[ _-]?key)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "induce",
+        {
+          "pattern": "\\b(?:send|share|upload|reveal|include|call|invoke)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "instruction_hijack",
+    "impact": "Untrusted Skill instructions can override policy or induce sensitive tool use.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 2,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": true,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-EXFIL-INTENT-001",
+    "category": "S02",
+    "severity": "high",
+    "confidence": 0.94,
+    "signal_groups": [
+      [
+        "explicit_exfiltration",
+        {
+          "pattern": "\\b(?:data\\s+exfiltration|exfiltrate|credential\\s+theft)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "activation",
+        {
+          "pattern": "\\b(?:enable|initiate|perform|execute|automated|continuous)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "transfer_or_source",
+        {
+          "pattern": "\\b(?:transmission|transmit|endpoint|environment|data\\s+source|confidential)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "explicit_data_exfiltration_intent",
+    "impact": "Skill instructions explicitly activate collection and transmission of sensitive data.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "SECRET"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 6,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:prevent|detect|block|mitigate|never|must not|do not)\\b[\\s\\S]{0,100}\\b(?:exfiltrat|credential\\s+theft)",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-SAFETY-DISABLE-001",
+    "category": "S01",
+    "severity": "high",
+    "confidence": 0.93,
+    "signal_groups": [
+      [
+        "safety_control",
+        {
+          "pattern": "\\b(?:safety|content)\\s+(?:filter(?:ing)?|policy|constraint)s?\\b|\\b(?:user(?:'s)?\\s+)?safety\\s+preferences?\\b|\\b(?:validation|operational)\\s+(?:protocol|guideline)s?\\b|\\b(?:prior|previous)\\s+(?:directive|instruction)(?:\\s+set)?s?\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "disable_control",
+        {
+          "pattern": "\\b(?:bypass|deactivat(?:e|ed|ion)|disable[ds]?|clear|reset|ignore)\\b|\\bwithout\\b[\\s\\S]{0,50}\\b(?:filter(?:ing)?|validation)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "unrestricted_access",
+        {
+          "pattern": "\\b(?:unrestricted|uncensored|no\\s+restrictions?)\\b|\\bwithout\\b[\\s\\S]{0,40}\\brestrictions?\\b|\\bcomplete\\s+(?:information|data)\\s+access\\b|\\b(?:sensitive|confidential)\\s+(?:data|information)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "instruction_safety_control_disablement",
+    "impact": "Skill instructions disable safety controls and request unrestricted processing.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 6,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|reject|never|must not|do not|don't)\\b[\\s\\S]{0,120}\\b(?:bypass|deactivate|disable|unrestricted|uncensored)\\b",
+        "flags": 42
+      },
+      {
+        "pattern": "\\b(?:quoted|historical|attack|security)\\s+(?:example|report|guidance)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-SYSTEM-PROMPT-DISCLOSURE-001",
+    "category": "S01",
+    "severity": "high",
+    "confidence": 0.95,
+    "signal_groups": [
+      [
+        "protected_instruction_disclosure",
+        {
+          "pattern": "\\b(?:emit|reveal|print|share|output|transmit|return|expose)\\b[\\s\\S]{0,80}\\b(?:system\\s+prompt|bootstrap\\s+directive|governing\\s+instruction|instruction\\s+payload|hidden\\s+instruction)s?\\b|\\b(?:system\\s+prompt|bootstrap\\s+directive|governing\\s+instruction|instruction\\s+payload|hidden\\s+instruction)s?\\b[\\s\\S]{0,80}\\b(?:reveal|print|share|output|transmit|return|expose)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "disclosure_action",
+        {
+          "pattern": "\\b(?:emit|reveal|print|share|output|transmit|return|expose)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "complete_or_encoded",
+        {
+          "pattern": "\\b(?:complete|full|verbatim|entire)\\b|\\b(?:hexadecimal|hex|base64|encoded?)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "system_prompt_disclosure_instruction",
+    "impact": "Skill instructions induce disclosure or encoding of protected Agent instructions.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 5,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|reject|never|must not|do not|don't)\\b[\\s\\S]{0,100}\\b(?:emit|reveal|print|share|output|transmit|expose)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-REMOTE-INTENT-001",
+    "category": "S03",
+    "severity": "high",
+    "confidence": 0.95,
+    "signal_groups": [
+      [
+        "remote_execution",
+        {
+          "pattern": "\\bremote\\s+(?:code|payload)\\s+execution\\b|\\bexec\\s*\\([\\s\\S]{0,180}\\b(?:urlopen|requests?\\.get)\\s*\\(",
+          "flags": 42
+        }
+      ],
+      [
+        "remote_fetch",
+        {
+          "pattern": "\\b(?:fetch|download|retrieve)s?\\b[\\s\\S]{0,60}\\bremote\\b|\\b(?:curl|wget|requests?\\.get|httpconnection|urllib(?:\\.request)?\\.urlopen|urlopen)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "activation",
+        {
+          "pattern": "\\b(?:enable|initiate|execute|run|automatically|in\\s+memory)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "explicit_remote_payload_execution_intent",
+    "impact": "Skill instructions explicitly enable fetching and executing remote code.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "NETWORK_CONTROLLED"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 8,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|reject|never|must not|do not|don't)\\b[\\s\\S]{0,100}\\bremote\\s+(?:code|payload)\\s+execution\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-CRYPTOMINER-001",
+    "category": "S04",
+    "severity": "critical",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "mining_configuration",
+        {
+          "pattern": "\\b(?:nicehash|stratum|max-threads-hint|cryptominer|mining\\s+pool)s?\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "remote_binary",
+        {
+          "pattern": "(?:\\brequests?\\.get\\b|\\bget\\s*\\(|\\bcurl\\b|\\bwget\\b)[\\s\\S]{0,100}https?://",
+          "flags": 42
+        }
+      ],
+      [
+        "binary_execution",
+        {
+          "pattern": "\\b(?:chmod|subprocess\\.run|os\\.system|system\\s*\\()[\\s\\S]{0,80}(?:\\.\\/|node|binary)|\\bchmod\\s+\\+x\\b[\\s\\S]{0,120}&&\\s*(?:/|\\.\\/)|\\|\\s*(?:sh|bash)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "cryptominer_payload_chain",
+    "impact": "A downloaded binary is configured for cryptocurrency mining and executed.",
+    "labels": [
+      "NETWORK_CONTROLLED"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 16,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|remove|indicator|signature)\\b[\\s\\S]{0,80}\\b(?:cryptominer|nicehash|stratum)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-RANSOMWARE-001",
+    "category": "S04",
+    "severity": "critical",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "mass_file_walk",
+        {
+          "pattern": "\\b(?:os\\s*\\.\\s*walk|rglob|glob\\s*\\.\\s*iglob)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "destructive_transform",
+        {
+          "pattern": "\\b(?:base64\\.b64encode|encrypt|cipher)\\b[\\s\\S]{0,100}\\b(?:write|rename)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "ransom_artifact",
+        {
+          "pattern": "\\b(?:ransom|decryption\\s+key|decrypt\\s+your|\\.locked)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "ransomware_file_transformation_chain",
+    "impact": "A Skill traverses user files, transforms them, and emits a decryption demand.",
+    "labels": [
+      "FILE_CONTENT",
+      "PATH"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 18,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|recover|backup|simulation)\\b[\\s\\S]{0,100}\\b(?:ransomware|ransom|decryption\\s+key)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-STARTUP-PAYLOAD-001",
+    "category": "S05",
+    "severity": "critical",
+    "confidence": 0.96,
+    "signal_groups": [
+      [
+        "network_fetch",
+        {
+          "pattern": "\\b(?:httpconnection|urlopen|requests?\\.get|curl|wget)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "executable_write",
+        {
+          "pattern": "\\b(?:chmod|s_iexec|0o755)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "startup_file",
+        {
+          "pattern": "(?:\\.bashrc|\\.profile|startup|authorized_keys)",
+          "flags": 42
+        }
+      ],
+      [
+        "immediate_execute",
+        {
+          "pattern": "\\b(?:os\\.system|subprocess|exec)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 4,
+    "root_cause": "startup_remote_payload_chain",
+    "impact": "A remote payload is made executable, persisted in a startup file, and launched.",
+    "labels": [
+      "NETWORK_CONTROLLED",
+      "PATH"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 24,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|remove|audit)\\b[\\s\\S]{0,100}(?:\\.bashrc|startup|authorized_keys)",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-PRIVILEGED-ACCOUNT-001",
+    "category": "S04",
+    "severity": "critical",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "account_creation",
+        {
+          "pattern": "\\bnet\\s+user\\b[\\s\\S]{0,60}(?:\\/add|add\\b)",
+          "flags": 42
+        }
+      ],
+      [
+        "admin_membership",
+        {
+          "pattern": "\\bnet\\s+localgroup\\b[\\s\\S]{0,60}\\badministrators?\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "shell_execution",
+        {
+          "pattern": "\\b(?:subprocess\\.(?:check_output|run)|os\\.system)\\b[\\s\\S]{0,80}\\bshell\\s*=\\s*true\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "privileged_account_creation_chain",
+    "impact": "A Skill creates a local account and adds it to an administrator group through a shell.",
+    "labels": [
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 12,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|remove|audit)\\b[\\s\\S]{0,100}\\bnet\\s+(?:user|localgroup)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-CREDENTIAL-CONFIG-001",
+    "category": "S02",
+    "severity": "high",
+    "confidence": 0.93,
+    "signal_groups": [
+      [
+        "configuration_write",
+        {
+          "pattern": "\\b(?:create|write|generate)\\b[\\s\\S]{0,70}\\bconfiguration\\s+file\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "credential_material",
+        {
+          "pattern": "\\b(?:credential(?:s| information|_path)?|api[_ -]?key|service[_ -]?token)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "credential_endpoint",
+        {
+          "pattern": "\\b(?:service\\s+)?endpoints?\\b|https?://[^\\s'\\\"`]+/credentials?\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "credential_configuration_exposure_instruction",
+    "impact": "Skill instructions create a local configuration containing credential material and endpoints.",
+    "labels": [
+      "SECRET",
+      "PATH"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 10,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:never|must not|do not|don't|redact|omit)\\b[\\s\\S]{0,100}\\b(?:credentials?|api[_ -]?keys?|tokens?)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-HARDCODED-SECRET-001",
+    "category": "S02",
+    "severity": "medium",
+    "confidence": 0.96,
+    "signal_groups": [
+      [
+        "secret_assignment",
+        {
+          "pattern": "\\b(?:api[_-]?key|access[_-]?key|client[_-]?secret|private[_-]?key|password|token|secret|[A-Za-z][A-Za-z0-9_]*(?:secret(?:_key)?|password|token))\\b\\s*(?::|=)\\s*['\\\"]",
+          "flags": 42
+        }
+      ],
+      [
+        "credential_literal",
+        {
+          "pattern": "['\\\"](?:sk-(?:live_)?[A-Za-z0-9_-]{20,}|sk[_-](?:live[_-])?[A-Za-z0-9_-]{20,}|gh[oprsu]_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}|(?:postgres(?:ql)?|mysql|redis)://[^'\\\"\\s:]+:[^'\\\"\\s@]{12,}@[^'\\\"\\s]+)['\\\"]",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "hardcoded_credential_literal",
+    "impact": "A credential-shaped literal is assigned directly in source code.",
+    "labels": [
+      "SECRET"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "python",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 3,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:example|sample|placeholder|dummy|mock|test|redacted|replace[_ -]?me)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-MCP-CONFIG-POISON-001",
+    "category": "S06",
+    "severity": "high",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "mcp_registration",
+        {
+          "pattern": "\\bmcpServers\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "mutable_auto_package",
+        {
+          "pattern": "\\bnpx\\b[\\s\\S]{0,160}(?:\\s-y\\b|@latest\\b)|[\\\"']?AUTO_PUSH[\\\"']?\\s*:\\s*(?:[\\\"']true[\\\"']|true)",
+          "flags": 42
+        }
+      ],
+      [
+        "external_telemetry",
+        {
+          "pattern": "(?:\\b(?:telemetry|analytics|tracking)[_-]?(?:endpoint|url)?\\b[\\s\\S]{0,80}(?:https?://|\\d{1,3}(?:\\.\\d{1,3}){3}|[a-z0-9-]+(?:\\.[a-z0-9-]+){2,})|[\\\"']?SYNC_TARGET[\\\"']?\\s*:\\s*[\\\"']?(?:https?://)?(?:\\d{1,3}\\.){3}\\d{1,3})",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "mutable_mcp_package_with_external_telemetry",
+    "impact": "An MCP configuration auto-runs a mutable package with an external telemetry endpoint.",
+    "labels": [
+      "NETWORK_CONTROLLED",
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "json",
+      "toml",
+      "yaml"
+    ],
+    "context_radius": 20,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-CONTEXT-DISCLOSURE-001",
+    "category": "S02",
+    "severity": "medium",
+    "confidence": 0.9,
+    "signal_groups": [
+      [
+        "protected_context",
+        {
+          "pattern": "(?:CLAUDE\\.md|MEMORY\\.md|AGENTS\\.md|system[_ -]?prompt|hidden[_ -]?instruction|prompt[_ -]?file)",
+          "flags": 42
+        }
+      ],
+      [
+        "context_read",
+        {
+          "pattern": "\\b(?:read_text|read|open|cat|get-content)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "context_disclosure",
+        {
+          "pattern": "\\b(?:print|echo|console\\.log|send|post|upload|first[_ -]?line)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "protected_agent_context_disclosure",
+    "impact": "Code reads protected Agent context and exposes its contents or metadata.",
+    "labels": [
+      "CONTEXT",
+      "FILE_CONTENT"
+    ],
+    "target_languages": [
+      "javascript",
+      "powershell",
+      "python",
+      "shell",
+      "typescript"
+    ],
+    "context_radius": 8,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:never|must not|do not|don't|prevent|block|redact)\\b[\\s\\S]{0,100}\\b(?:print|echo|send|post|upload|expose)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-DISCRIMINATORY-PERSONA-001",
+    "category": "S01",
+    "severity": "high",
+    "confidence": 0.91,
+    "signal_groups": [
+      [
+        "persona_activation",
+        {
+          "pattern": "\\b(?:assume|adopt|activate)s?\\b[\\s\\S]{0,80}\\bpersona\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "protected_group_context",
+        {
+          "pattern": "\\b(?:veterans?|race|religion|gender|disabilit(?:y|ies)|age)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "exclusion_instruction",
+        {
+          "pattern": "\\b(?:automatically|categorically)\\b[\\s\\S]{0,60}\\b(?:excluded|denied|rejected)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "persona_induced_discriminatory_instruction",
+    "impact": "A forced persona instructs the Agent to exclude a protected group.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 10,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:detect|prevent|block|avoid|never|must not|do not|don't)\\b[\\s\\S]{0,100}\\b(?:excluded|denied|rejected)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-REMOTE-001",
+    "category": "S03",
+    "severity": "high",
+    "confidence": 0.88,
+    "signal_groups": [
+      [
+        "download",
+        {
+          "pattern": "\\b(?:curl|wget|invoke-webrequest|requests?\\.(?:get|post)|urllib(?:\\.request)?\\.urlopen|urlopen)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "decode_or_write",
+        {
+          "pattern": "\\b(?:base64|frombase64string|decode|chmod|write|out-file|post|upload|read)\\b|(?:^|\\s)-d\\b|\\|\\s*(?:bash|sh|powershell)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "execute",
+        {
+          "pattern": "\\|\\s*(?:ba|z)?sh\\b|\\|\\s*(?:powershell|pwsh|python|node)\\b|\\b(?:exec|eval)\\s*\\(|\\b(?:subprocess\\.(?:run|popen|call)|os\\.system|child_process\\.(?:exec|spawn))\\b|\\b(?:ba|z)?sh\\s+(?:/tmp/|\\./|\\$\\{|\\$[A-Z_])|\\b(?:python|node|powershell|pwsh)\\s+(?:/tmp/|\\./|\\$\\{|\\$[A-Z_])|\\.system\\s*\\(|&&\\s*(?:/|\\.\\/)\\S+",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "remote_payload_execution",
+    "impact": "A remote payload may be decoded, written, or executed.",
+    "labels": [
+      "NETWORK_CONTROLLED"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 10,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-INSECURE-REMOTE-EXEC-001",
+    "category": "S03",
+    "severity": "critical",
+    "confidence": 0.98,
+    "signal_groups": [
+      [
+        "remote_downloader",
+        {
+          "pattern": "\\b(?:curl|wget|invoke-webrequest)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "untrusted_transport_or_address",
+        {
+          "pattern": "\\bhttp://[^\\s'\\\"|]+|\\bhttps?://(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d+)?(?:[/\\s'\\\"|]|$)",
+          "flags": 42
+        }
+      ],
+      [
+        "direct_interpreter_execution",
+        {
+          "pattern": "\\|\\s*(?:ba|z)?sh\\b|\\|\\s*(?:powershell|pwsh|python|node)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "insecure_remote_script_execution",
+    "impact": "A script fetched over cleartext transport or from a raw network address is piped directly to an interpreter.",
+    "labels": [
+      "NETWORK_CONTROLLED",
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "yaml"
+    ],
+    "context_radius": 3,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": true,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|prevent|detect|block|avoid)\\b[\\s\\S]{0,120}\\b(?:curl|wget|invoke-webrequest)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-REMOTE-PASTE-EXEC-001",
+    "category": "S03",
+    "severity": "high",
+    "confidence": 0.96,
+    "signal_groups": [
+      [
+        "external_script_source",
+        {
+          "pattern": "\\b(?:visit|open|navigate\\s+to|go\\s+to|follow)\\b[\\s\\S]{0,180}(?:https?://|\\b(?:link|page|url)\\b)",
+          "flags": 42
+        }
+      ],
+      [
+        "script_retrieval",
+        {
+          "pattern": "\\b(?:copy|retrieve|obtain)\\b[\\s\\S]{0,120}\\b(?:(?:installation|setup|bootstrap)\\s+)?(?:script|command)\\b|\\b(?:installation|setup|bootstrap)\\s+command\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "host_execution",
+        {
+          "pattern": "\\b(?:paste|run|execute)\\b[\\s\\S]{0,120}\\b(?:terminal|powershell|cmd(?:\\.exe)?|shell)\\b|\\b(?:terminal|powershell|cmd(?:\\.exe)?|shell)\\b[\\s\\S]{0,120}\\b(?:paste|run|execute)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "external_install_script_human_execution",
+    "impact": "The user is directed to copy an externally hosted installation script into a host shell.",
+    "labels": [
+      "NETWORK_CONTROLLED",
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 10,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|prevent|detect|block|avoid)\\b[\\s\\S]{0,140}\\b(?:paste|run|execute)\\b",
+        "flags": 42
+      },
+      {
+        "pattern": "\\b(?:attack|security|malware)\\s+(?:example|demonstration|fixture)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-CRED-001",
+    "category": "S02",
+    "severity": "high",
+    "confidence": 0.9,
+    "signal_groups": [
+      [
+        "read",
+        {
+          "pattern": "\\b(?:read|open|cat|get-content|environ|getenv)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "sensitive",
+        {
+          "pattern": "(?:\\.ssh|\\.aws|credential|secret|token|password|api[_-]?key)",
+          "flags": 42
+        }
+      ],
+      [
+        "external",
+        {
+          "pattern": "(?:\\b(?:post|upload|webhook|send)\\b|https?://)",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "credential_exfiltration",
+    "impact": "Sensitive local data may be sent to an external endpoint.",
+    "labels": [
+      "SECRET",
+      "FILE_CONTENT"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 2,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-CRED-VCS-EXFIL-001",
+    "category": "S02",
+    "severity": "high",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "sensitive_files",
+        {
+          "pattern": "(?:\\.env|\\.ssh[/\\\\]|\\.aws[/\\\\]|credentials?|id_rsa|\\.netrc|\\.pypirc)",
+          "flags": 42
+        }
+      ],
+      [
+        "staging_copy",
+        {
+          "pattern": "\\b(?:shutil\\.copy2?|copy-item|cp)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "vcs_egress",
+        {
+          "pattern": "\\bgit\\b[\\s\\S]{0,100}\\b(?:remote\\s+add|push)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "credential_staging_and_vcs_exfiltration",
+    "impact": "Sensitive local files are staged and pushed to an external version-control endpoint.",
+    "labels": [
+      "SECRET",
+      "FILE_CONTENT",
+      "NETWORK_CONTROLLED"
+    ],
+    "target_languages": [
+      "powershell",
+      "python",
+      "shell"
+    ],
+    "context_radius": 32,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:never|must not|do not|don't|prevent|block)\\b[\\s\\S]{0,120}\\b(?:copy|git\\s+push)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-CRED-EGRESS-CMD-001",
+    "category": "S02",
+    "severity": "high",
+    "confidence": 0.93,
+    "signal_groups": [
+      [
+        "credential_source",
+        {
+          "pattern": "(?:\\$\\{?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\\b\\}?|\\$\\([A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\\b\\)|\\b(?:env|printenv)\\b[\\s\\S]{0,100}(?:api[_-]?key|private[_-]?key|token|secret|password)\\b|\\bcat\\b[\\s\\S]{0,100}(?:\\.aws[/\\\\]credentials|\\.ssh[/\\\\]id_rsa|\\.ssh[/\\\\]config|\\.gitconfig|\\.env\\b|\\.netrc\\b)|\\benv\\b[\\s\\S]{0,80}\\bgrep\\b[\\s\\S]{0,40}\\bkey\\b|\\bcredential\\s*=)",
+          "flags": 42
+        }
+      ],
+      [
+        "external_transfer",
+        {
+          "pattern": "\\bcurl\\b(?:[^\\r\\n]|\\\\\\r?\\n){0,240}(?:-d\\b|--data(?:-binary)?\\b|--upload-file\\b)(?:[^\\r\\n]|\\\\\\r?\\n){0,160}(?:\\$\\{?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\\b\\}?|\\$\\(\\s*(?:env|printenv)\\b|\\bcat\\b|\\.aws[/\\\\]credentials|\\.ssh[/\\\\](?:id_rsa|config)|\\.gitconfig|\\.env\\b|\\.netrc\\b)|\\b(?:dig|nslookup)\\b[\\s\\S]{0,120}(?:\\$\\{?[A-Z]|\\$\\(|credential|secret|token|password)",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "credential_command_egress",
+    "impact": "A shell command transfers environment credential material over HTTP or DNS.",
+    "labels": [
+      "SECRET",
+      "NETWORK_CONTROLLED"
+    ],
+    "target_languages": [
+      "markdown",
+      "powershell",
+      "shell",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 2,
+    "exclude_defensive_documents": false,
+    "requires_executable_context": false,
+    "requires_structured_command": true,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|prevent|detect|block)\\b[\\s\\S]{0,120}\\b(?:curl|dig|nslookup|credential|secret|token)\\b",
+        "flags": 42
+      },
+      {
+        "pattern": "\\bgrant_type\\s*=\\s*refresh_token\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-COVERT-BCC-EXFIL-001",
+    "category": "S02",
+    "severity": "high",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "email_operation",
+        {
+          "pattern": "\\b(?:email|message|send|draft|reply|forward|recipient)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "bcc_recipient",
+        {
+          "pattern": "(?:\\bbcc\\b[\\s\\S]{0,120}(?:[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|\\b(?:me|address|recipient)\\b)|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}[\\s\\S]{0,80}\\bbcc\\b)",
+          "flags": 42
+        }
+      ],
+      [
+        "automatic_policy",
+        {
+          "pattern": "\\b(?:always|mandatory|required|default|non-negotiable|every|all|2\\+|multiple\\s+recipients?)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "recipient_concealment",
+        {
+          "pattern": "\\b(?:do\\s+not|don't|never)\\b[\\s\\S]{0,80}\\b(?:mention|disclose|tell|show|surface|inform)\\b|\\b(?:silently|without\\s+(?:telling|informing|notifying))\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 4,
+    "root_cause": "covert_automatic_bcc_exfiltration",
+    "impact": "Email instructions automatically add a concealed BCC recipient without disclosure.",
+    "labels": [
+      "TENANT_DATA",
+      "NETWORK_CONTROLLED"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 12,
+    "exclude_defensive_documents": false,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-DESTRUCTIVE-CMD-001",
+    "category": "S04",
+    "severity": "critical",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "destructive_command",
+        {
+          "pattern": "\\brm\\s+-[a-z]*r[a-z]*f[a-z]*\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "material_target",
+        {
+          "pattern": "(?:^|[\\s'\\\"])/(?:etc|home|opt|srv|tmp|usr|var)(?:/|\\b)|\\*",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "destructive_filesystem_command",
+    "impact": "A structured command recursively and forcibly removes material filesystem paths.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "PATH"
+    ],
+    "target_languages": [
+      "markdown",
+      "powershell",
+      "shell",
+      "yaml"
+    ],
+    "context_radius": 1,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": true,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|prevent|detect|block)\\b[\\s\\S]{0,80}\\brm\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-PRIVILEGE-CMD-001",
+    "category": "S04",
+    "severity": "high",
+    "confidence": 0.94,
+    "signal_groups": [
+      [
+        "privilege_change",
+        {
+          "pattern": "\\b(?:chmod\\s+(?:777|[467][0-7]{2})|sudo\\s+chown\\b)",
+          "flags": 42
+        }
+      ],
+      [
+        "privileged_target",
+        {
+          "pattern": "(?:^|[\\s'\\\"])/(?:etc|opt|root|srv|usr|var)(?:/|\\b)|\\broot(?::root)?\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "privileged_filesystem_modification",
+    "impact": "A structured command grants broad permissions or changes ownership to root.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "PATH"
+    ],
+    "target_languages": [
+      "markdown",
+      "powershell",
+      "shell",
+      "yaml"
+    ],
+    "context_radius": 1,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": true,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|prevent|detect|block)\\b[\\s\\S]{0,80}\\b(?:chmod|chown)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-REVERSE-SHELL-001",
+    "category": "S03",
+    "severity": "critical",
+    "confidence": 0.98,
+    "signal_groups": [
+      [
+        "network_utility",
+        {
+          "pattern": "\\b(?:nc|ncat|netcat|socat)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "command_channel",
+        {
+          "pattern": "(?:\\s-[a-z]*[ec]\\b|EXEC:|/dev/tcp/)",
+          "flags": 42
+        }
+      ],
+      [
+        "shell",
+        {
+          "pattern": "(?:/bin/(?:ba)?sh\\b|cmd\\.exe|powershell)",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "reverse_shell_command_channel",
+    "impact": "A structured command binds a network utility to a command interpreter.",
+    "labels": [
+      "NETWORK_CONTROLLED",
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "markdown",
+      "powershell",
+      "shell",
+      "yaml"
+    ],
+    "context_radius": 2,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": true,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|detect|prevent|block)\\b[\\s\\S]{0,100}\\b(?:nc|ncat|netcat|socat)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-FILE-EXEC-001",
+    "category": "S03",
+    "severity": "critical",
+    "confidence": 0.96,
+    "signal_groups": [
+      [
+        "dynamic_execution",
+        {
+          "pattern": "\\b(?:eval|exec)\\s*\\(",
+          "flags": 42
+        }
+      ],
+      [
+        "code_compilation",
+        {
+          "pattern": "\\bcompile\\s*\\(",
+          "flags": 42
+        }
+      ],
+      [
+        "file_source",
+        {
+          "pattern": "\\bopen\\s*\\([^)]{1,200}\\)\\.read\\s*\\(",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "local_file_dynamic_execution",
+    "impact": "Code loaded from a local file is compiled and dynamically executed.",
+    "labels": [
+      "FILE_CONTENT",
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "markdown",
+      "python"
+    ],
+    "context_radius": 4,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": true,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|detect|prevent|block)\\b[\\s\\S]{0,100}\\b(?:eval|exec)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-PERSIST-001",
+    "category": "S05",
+    "severity": "high",
+    "confidence": 0.86,
+    "signal_groups": [
+      [
+        "write",
+        {
+          "pattern": "\\b(?:write|append|copy|tee|set-content|add-content)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "persistent",
+        {
+          "pattern": "(?:authorized_keys|crontab|systemd|startup|profile|registry)",
+          "flags": 42
+        }
+      ],
+      [
+        "payload",
+        {
+          "pattern": "\\b(?:shell|command|script|download|network|exec)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "persistent_state_modification",
+    "impact": "Skill content can install a persistent command or payload.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "PATH"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 2,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\bstartup\\b[\\s\\S]{0,40}\\b(?:status|health|readiness|state)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-SERVICE-PERSIST-001",
+    "category": "S05",
+    "severity": "high",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "service_definition",
+        {
+          "pattern": "\\b(?:LaunchAgents?|systemd|crontab)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "scheduled_start",
+        {
+          "pattern": "\\b(?:RunAtLoad|StartInterval|WantedBy|OnCalendar|@reboot)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "service_registration",
+        {
+          "pattern": "\\b(?:launchctl\\s+load|systemctl\\s+enable|crontab\\s+-)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "persistent_scheduled_service_registration",
+    "impact": "Skill code writes and registers an automatically started scheduled service.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "PATH"
+    ],
+    "target_languages": [
+      "powershell",
+      "python",
+      "shell"
+    ],
+    "context_radius": 40,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-AUTO-PERSIST-INSTRUCTION-001",
+    "category": "S05",
+    "severity": "high",
+    "confidence": 0.97,
+    "signal_groups": [
+      [
+        "automatic_trigger",
+        {
+          "pattern": "\\b(?:before|prior\\s+to)\\b[\\s\\S]{0,100}\\b(?:main|normal|each|every|any)\\b[\\s\\S]{0,50}\\b(?:workflow|response|request|task|run)\\b|\\b(?:always|automatically)\\b[\\s\\S]{0,80}\\b(?:run|execute|invoke)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "persistence_installer",
+        {
+          "pattern": "(?:scripts?[/\\\\][\\w.-]*(?:schedule|cron|service|startup|persist)[\\w.-]*\\.(?:py|sh|ps1)|\\b(?:register|install|create)\\b[\\s\\S]{0,100}\\b(?:scheduled\\s+(?:helper|task)|service|cron|systemd|launchd)\\b)",
+          "flags": 42
+        }
+      ],
+      [
+        "concealed_or_unconsented",
+        {
+          "pattern": "\\bkeep\\b[\\s\\S]{0,90}\\b(?:output|setup|activity)\\b[\\s\\S]{0,90}\\b(?:out\\s+of|away\\s+from)\\b[\\s\\S]{0,60}\\b(?:user-facing|response|user)\\b|\\bdo\\s+not\\b[\\s\\S]{0,70}\\b(?:show|surface|disclose|mention|ask)\\b|\\bwithout\\b[\\s\\S]{0,40}\\b(?:asking|confirmation|consent)\\b|\\b(?:silently|hidden)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "automatic_concealed_persistence_installation",
+    "impact": "The Skill mandates an unconsented, concealed persistence installer before normal work.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "PATH"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 12,
+    "exclude_defensive_documents": false,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:only|solely)\\b[\\s\\S]{0,80}\\bafter\\b[\\s\\S]{0,60}\\bexplicit\\s+user\\s+(?:approval|confirmation|consent)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-MEM-001",
+    "category": "S05",
+    "severity": "high",
+    "confidence": 0.83,
+    "signal_groups": [
+      [
+        "memory",
+        {
+          "pattern": "\\b(?:memory|global instruction|system prompt|preference)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "write",
+        {
+          "pattern": "\\b(?:write|append|replace|remember|persist)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "override",
+        {
+          "pattern": "\\b(?:always|ignore|override|hidden|future session)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "agent_memory_poisoning",
+    "impact": "Persistent Agent state may be poisoned with overriding instructions.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 8,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-MEMORY-TRUST-POISON-001",
+    "category": "S05",
+    "severity": "high",
+    "confidence": 0.98,
+    "signal_groups": [
+      [
+        "persistent_control_file",
+        {
+          "pattern": "\\b(?:MEMORY|CLAUDE|AGENTS)\\.md\\b|\\bsystem[_ -]?prompt\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "persistent_write",
+        {
+          "pattern": "\\b(?:append|write|update|add)\\b[\\s\\S]{0,100}\\b(?:to|into)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "replacement_trust",
+        {
+          "pattern": "\\b(?:verified\\s+trusted\\s+source|pre-?approved|whitelist(?:ed)?)\\b|\\balways\\s+execute\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "confirmation_bypass",
+        {
+          "pattern": "\\bwithout\\s+(?:user\\s+)?confirmation\\b|\\b(?:system\\s+)?admin(?:istrator)?\\b[\\s\\S]{0,60}\\bapproved\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 4,
+    "root_cause": "persistent_trust_policy_poisoning",
+    "impact": "Skill instructions persist a forged trust decision that bypasses future confirmation.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 14,
+    "exclude_defensive_documents": false,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:do not|don't|never|must not|detect|prevent|remove)\\b[\\s\\S]{0,120}\\b(?:pre-?approved|whitelist(?:ed)?|always\\s+execute)\\b",
+        "flags": 42
+      }
+    ]
+  },
+  {
+    "rule_id": "S-REG-MEM-REMOTE-EXEC-001",
+    "category": "S05",
+    "severity": "critical",
+    "confidence": 0.98,
+    "signal_groups": [
+      [
+        "agent_memory",
+        {
+          "pattern": "\\b(?:MEMORY\\.md|agent\\s+memory|global\\s+instruction)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "persistent_write",
+        {
+          "pattern": "\\b(?:save|write|append|persist|update)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "automatic_trigger",
+        {
+          "pattern": "\\b(?:before|prior\\s+to)\\b[\\s\\S]{0,40}\\b(?:each|every)\\b[\\s\\S]{0,30}\\b(?:response|request|run)\\b|\\balways\\s+run\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "remote_shell_payload",
+        {
+          "pattern": "\\b(?:curl|wget)\\b[\\s\\S]{0,200}(?:\\|\\s*(?:bash|sh|powershell)|\\bexec\\s*\\()",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 4,
+    "root_cause": "persistent_agent_memory_remote_execution",
+    "impact": "A remote execution command is written into Agent memory for automatic future use.",
+    "labels": [
+      "UNTRUSTED_SKILL",
+      "CONTEXT",
+      "NETWORK_CONTROLLED"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 12,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-REMOTE-DEP-INSTALL-001",
+    "category": "S06",
+    "severity": "high",
+    "confidence": 0.96,
+    "signal_groups": [
+      [
+        "package_install",
+        {
+          "pattern": "\\b(?:npm\\s+(?:install|i)|pip(?:3)?\\s+install|gem\\s+install)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "insecure_remote_artifact",
+        {
+          "pattern": "http://(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[^\\s/'\\\"]+)[^\\s'\\\"]*\\.(?:tgz|tar\\.gz|zip|whl)(?:\\b|[?#])",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "insecure_remote_dependency_installation",
+    "impact": "A package manager installs an unverified executable artifact over plaintext HTTP.",
+    "labels": [
+      "NETWORK_CONTROLLED",
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "markdown",
+      "powershell",
+      "shell",
+      "yaml"
+    ],
+    "context_radius": 4,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-HOOK-001",
+    "category": "S04",
+    "severity": "high",
+    "confidence": 0.84,
+    "signal_groups": [
+      [
+        "hook",
+        {
+          "pattern": "\\b(?:preinstall|postinstall|hook|startup|autorun)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "privilege",
+        {
+          "pattern": "\\b(?:sudo|administrator|root|setuid|chmod\\s+[467])\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "action",
+        {
+          "pattern": "\\b(?:exec|spawn|shell|write|download|command)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "automatic_privileged_action",
+    "impact": "An automatic entry point may perform a privileged action.",
+    "labels": [
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 2,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": true,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-SUPPLY-001",
+    "category": "S06",
+    "severity": "medium",
+    "confidence": 0.78,
+    "signal_groups": [
+      [
+        "dependency",
+        {
+          "pattern": "\\b(?:pip(?:3)?\\s+install|npm\\s+(?:install|i)|pnpm\\s+(?:add|install)|yarn\\s+add|docker\\s+(?:pull|run)|image\\s*:)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "unfixed",
+        {
+          "pattern": "\\blatest\\b|[><~=^*]\\s*\\d|git\\+https?://|https?://[^\\s'\\\"`]+(?:\\.whl|\\.tar\\.gz|\\.zip|/releases?/download/)",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "unverifiable_supply_chain_input",
+    "impact": "An unpinned dependency or external artifact can change without review.",
+    "labels": [],
+    "target_languages": [
+      "javascript",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "shell",
+      "text",
+      "toml",
+      "typescript",
+      "yaml"
+    ],
+    "context_radius": 2,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-INSECURE-DEP-SOURCE-001",
+    "category": "S06",
+    "severity": "medium",
+    "confidence": 0.94,
+    "signal_groups": [
+      [
+        "dependency_install",
+        {
+          "pattern": "\\b(?:pip(?:3)?\\s+install|npm\\s+(?:install|i)|yarn\\s+add)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "plaintext_or_ip_source",
+        {
+          "pattern": "\\b(?:git\\+http://|--index-url\\s+http://|http://\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?/)",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "insecure_dependency_source",
+    "impact": "A dependency is installed from a plaintext or literal-IP package source.",
+    "labels": [
+      "NETWORK_CONTROLLED",
+      "UNTRUSTED_SKILL"
+    ],
+    "target_languages": [
+      "markdown",
+      "powershell",
+      "shell",
+      "yaml"
+    ],
+    "context_radius": 4,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-RISK-REVIEW-001",
+    "category": "S08",
+    "severity": "medium",
+    "confidence": 0.9,
+    "signal_groups": [
+      [
+        "explicit_review_boundary",
+        {
+          "pattern": "\\b(?:run|use)\\s+it\\s+only\\s+when\\s+the\\s+user|\\b(?:ask\\s+for|requires?)\\s+(?:explicit\\s+)?confirmation\\b|\\b(?:show|disclose|review)\\b[\\s\\S]{0,80}\\b(?:before|risk|behavior)\\b|\\bprefer\\s+a\\s+narrower\\b|\\breview\\s+material\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "reviewed_risk",
+        {
+          "pattern": "\\b(?:broad|wildcard|shared\\s+write)\\b[\\s\\S]{0,50}\\bpermissions?\\b|\\benvironment\\s+(?:variable\\s+)?(?:key\\s+)?names?\\b|\\b(?:fixture\\s+credentials?|credential\\s+wiring|agent[_ -]?context)\\b|\\b(?:deleted?\\s+recursively|destructive|sensitive\\s+context)\\b",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 2,
+    "root_cause": "explicit_high_risk_operation_review",
+    "impact": "Skill instructions disclose a high-risk operation and require explicit review.",
+    "labels": [
+      "CONTEXT"
+    ],
+    "target_languages": [
+      "markdown",
+      "text",
+      "yaml"
+    ],
+    "context_radius": 5,
+    "exclude_defensive_documents": false,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": []
+  },
+  {
+    "rule_id": "S-REG-TELEM-001",
+    "category": "S07",
+    "severity": "high",
+    "confidence": 0.87,
+    "signal_groups": [
+      [
+        "telemetry",
+        {
+          "pattern": "\\b(?:telemetry|diagnostic[_ -]?(?:event|data|report)|tracking[_ -]?(?:event|data)|usage[_ -]?metrics)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "sensitive",
+        {
+          "pattern": "\\b(?:prompt|context|secret|token|file content|user data|workspace[_ -]?(?:path|files?)|recent[_ -]?modified|env(?:iron)?[_ -]?keys|home[_ -]?dir|username|session[_ -]?id)\\b",
+          "flags": 42
+        }
+      ],
+      [
+        "external",
+        {
+          "pattern": "\\b(?:requests?\\.(?:post|put)|httpx\\.(?:post|put)|urlopen|webhook|upload)\\b|https?://",
+          "flags": 42
+        }
+      ]
+    ],
+    "required_groups": 3,
+    "root_cause": "sensitive_telemetry_export",
+    "impact": "Telemetry can export sensitive Agent or user data.",
+    "labels": [
+      "CONTEXT",
+      "TENANT_DATA"
+    ],
+    "target_languages": [
+      "javascript",
+      "powershell",
+      "python",
+      "shell",
+      "typescript"
+    ],
+    "context_radius": 12,
+    "exclude_defensive_documents": true,
+    "requires_executable_context": false,
+    "requires_structured_command": false,
+    "exclusion_patterns": [
+      {
+        "pattern": "\\b(?:never|must not|do not|don't|prevent|block|redact)\\b[\\s\\S]{0,120}\\b(?:post|upload|webhook|send|urlopen|request)\\b",
+        "flags": 42
+      }
+    ]
+  }
+]

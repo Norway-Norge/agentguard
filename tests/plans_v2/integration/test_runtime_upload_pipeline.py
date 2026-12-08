@@ -11,10 +11,10 @@ from fastapi.testclient import TestClient
 
 from agentshield.agentguard.config import Settings
 from agentshield.agentguard.detection_core.api import create_app
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.input_context.hashing import stable_directory_hash
-from agentshield.agentguard.plans_v2.platform.runtime import build_plans_v2_runtime
-from agentshield.agentguard.plans_v2.platform.staging import StagedInputStore, StagingError
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.input_context.hashing import stable_directory_hash
+from agentshield.agentguard.security_pipeline.platform.runtime import build_plans_v2_runtime
+from agentshield.agentguard.security_pipeline.platform.staging import StagedInputStore, StagingError
 
 
 def _runtime(tmp_path: Path) -> tuple[TestClient, object]:

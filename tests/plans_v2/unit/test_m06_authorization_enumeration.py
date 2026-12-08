@@ -4,13 +4,13 @@ from datetime import timedelta
 
 import pytest
 
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import (
     DynamicMcpDetectionService,
     ExecutionAuthorization,
     McpSession,
     ScanTermination,
 )
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection.enumeration import enumerate_inventory
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection.enumeration import enumerate_inventory
 from agentshield.agentguard.tests.plans_v2.m06_helpers import (
     FakeDynamicTransport,
     make_remote_context,

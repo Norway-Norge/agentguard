@@ -3,9 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from agentshield.agentguard.contracts.v1 import TaintLabel
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind
-from agentshield.agentguard.plans_v2.evidence.enums import AnalysisCompleteness
-from agentshield.agentguard.plans_v2.skill.detection import (
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalysisCompleteness
+from agentshield.agentguard.security_pipeline.skill.detection import (
     SINK_RULES,
     SOURCE_RULES,
     TRANSFORMS,

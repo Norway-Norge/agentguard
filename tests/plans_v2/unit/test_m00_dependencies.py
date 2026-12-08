@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.common.dependencies import (
+from agentshield.agentguard.security_pipeline.common.dependencies import (
     CAPABILITY_OWNERSHIP,
     DATA_CONTRACTS,
     MODULES,
@@ -10,8 +10,8 @@ from agentshield.agentguard.plans_v2.common.dependencies import (
     topological_runtime_order,
     validate_architecture,
 )
-from agentshield.agentguard.plans_v2.common.enums import ModuleId, TargetType
-from agentshield.agentguard.plans_v2.common.orchestrator import PipelinePlanner
+from agentshield.agentguard.security_pipeline.common.enums import ModuleId, TargetType
+from agentshield.agentguard.security_pipeline.common.orchestrator import PipelinePlanner
 
 
 def test_architecture_registry_is_valid() -> None:
@@ -140,7 +140,7 @@ def test_accepted_modules_are_marked_complete() -> None:
 
 
 def test_completed_module_directories_do_not_retain_placeholder_only_scaffolds() -> None:
-    package_root = Path(__file__).parents[3] / "plans_v2"
+    package_root = Path(__file__).parents[3] / "security_pipeline"
     completed_roots = (
         package_root / "common",
         package_root / "input_context",

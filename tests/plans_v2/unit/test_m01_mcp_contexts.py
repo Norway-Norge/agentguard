@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.input_context import (
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.input_context import (
     InputContextService,
     InputPolicy,
     InputRejected,
@@ -16,7 +16,7 @@ from agentshield.agentguard.plans_v2.input_context import (
     RemoteAuthorization,
     RemoteTargetRequest,
 )
-from agentshield.agentguard.plans_v2.input_context.models import (
+from agentshield.agentguard.security_pipeline.input_context.models import (
     McpObjectKind,
     ResolutionStatus,
 )

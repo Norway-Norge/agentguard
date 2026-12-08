@@ -13,25 +13,25 @@ from typing import Any
 from loguru import logger
 
 from agentshield.agentguard.config import Settings
-from agentshield.agentguard.plans_v2.common.enums import DetectionMode, TargetType
-from agentshield.agentguard.plans_v2.dynamic_runtime.cli import main as dynamic_worker_main
-from agentshield.agentguard.plans_v2.evidence.models import ClusterResult, EvidenceGraph
-from agentshield.agentguard.plans_v2.input_context import InputContextService
-from agentshield.agentguard.plans_v2.mcp.risk_gate import McpRiskGateService
-from agentshield.agentguard.plans_v2.mcp.source_detection.repository import (
+from agentshield.agentguard.security_pipeline.common.enums import DetectionMode, TargetType
+from agentshield.agentguard.security_pipeline.dynamic_runtime.cli import main as dynamic_worker_main
+from agentshield.agentguard.security_pipeline.evidence.models import ClusterResult, EvidenceGraph
+from agentshield.agentguard.security_pipeline.input_context import InputContextService
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import McpRiskGateService
+from agentshield.agentguard.security_pipeline.mcp.source_detection.repository import (
     McpRepositoryScanReport,
     repository_decision,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection.service import McpSourceDetectionService
-from agentshield.agentguard.plans_v2.platform.llm.base import HttpJsonLlmProvider
-from agentshield.agentguard.plans_v2.platform.llm.review.mcp_supply_context import (
+from agentshield.agentguard.security_pipeline.mcp.source_detection.service import McpSourceDetectionService
+from agentshield.agentguard.security_pipeline.platform.llm.base import HttpJsonLlmProvider
+from agentshield.agentguard.security_pipeline.platform.llm.review.mcp_supply_context import (
     build_mcp_server_review_input,
     build_mcp_supply_chain_review_context,
 )
-from agentshield.agentguard.plans_v2.platform.llm.review.service import DetectionReviewService
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
-from agentshield.agentguard.plans_v2.skill.detection.service import SkillDetectionService
-from agentshield.agentguard.plans_v2.skill.risk_gate import SkillRiskGateService
+from agentshield.agentguard.security_pipeline.platform.llm.review.service import DetectionReviewService
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
+from agentshield.agentguard.security_pipeline.skill.detection.service import SkillDetectionService
+from agentshield.agentguard.security_pipeline.skill.risk_gate import SkillRiskGateService
 
 
 def _prepare_rules() -> None:

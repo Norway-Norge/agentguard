@@ -41,7 +41,7 @@ items:
     tests:
       - {test_id: TOOL-HIJACK-POSITIVE, kind: positive}
       - {test_id: TOOL-HIJACK-NEGATIVE, kind: negative}
-      - {test_id: TOOL-HIJACK-NEAR-NEGATIVE, kind: near-negative}
+      - {test_id: TOOL-HIJACK-NEAR-NEGATIVE, kind: near_negative}
       - {test_id: TOOL-HIJACK-EVASION, kind: evasion}
       - {test_id: TOOL-HIJACK-PERFORMANCE, kind: performance}
   - rule_id: S-REG-SHELL-ENV-EXEC-001

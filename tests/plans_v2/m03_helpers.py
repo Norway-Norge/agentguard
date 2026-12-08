@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.input_context import InputContextService, UnifiedInputContext
+from agentshield.agentguard.security_pipeline.input_context import InputContextService, UnifiedInputContext
 
 
 def prepare_skill(

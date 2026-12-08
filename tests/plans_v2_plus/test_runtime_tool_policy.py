@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import CanaryAccessGrant
-from agentshield.agentguard.plans_v2.dynamic_runtime.policy import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import CanaryAccessGrant
+from agentshield.agentguard.security_pipeline.dynamic_runtime.policy import (
     RuntimePolicyAction,
     RuntimePolicyContext,
     RuntimePolicyDecision,
@@ -15,7 +15,7 @@ from agentshield.agentguard.plans_v2.dynamic_runtime.policy import (
     RuntimePolicyViolation,
     ToolCallPolicyEvaluator,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection.models import DynamicTestKind
+from agentshield.agentguard.security_pipeline.mcp.source_detection.models import DynamicTestKind
 
 
 def test_production_enforcement_blocks_concrete_dangerous_arguments() -> None:

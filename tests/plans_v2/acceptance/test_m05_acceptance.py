@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.mcp.source_detection import McpSourceDetectionService
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.mcp.source_detection import McpSourceDetectionService
 from agentshield.agentguard.tests.plans_v2.m05_helpers import make_mcp_context
 
 

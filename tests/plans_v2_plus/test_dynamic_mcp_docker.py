@@ -14,26 +14,26 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.canary import CanaryManager
-from agentshield.agentguard.plans_v2.dynamic_runtime.dependencies import ContainerDependencyBuilder
-from agentshield.agentguard.plans_v2.dynamic_runtime.entrypoint import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.canary import CanaryManager
+from agentshield.agentguard.security_pipeline.dynamic_runtime.dependencies import ContainerDependencyBuilder
+from agentshield.agentguard.security_pipeline.dynamic_runtime.entrypoint import (
     ExecutionContractKind,
     resolve_execution_contract,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import DynamicProfile, McpConformance
-from agentshield.agentguard.plans_v2.dynamic_runtime.probe import McpHttpProbe, McpStdioProbe
-from agentshield.agentguard.plans_v2.dynamic_runtime.sandbox import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import DynamicProfile, McpConformance
+from agentshield.agentguard.security_pipeline.dynamic_runtime.probe import McpHttpProbe, McpStdioProbe
+from agentshield.agentguard.security_pipeline.dynamic_runtime.sandbox import (
     DockerSandboxPolicy,
     StructuredEntrypoint,
     build_docker_run_command,
     build_python_adapter_run_command,
     build_python_asgi_run_command,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.worker import DynamicMcpWorker
-from agentshield.agentguard.plans_v2.input_context.hashing import stable_directory_hash
-from agentshield.agentguard.plans_v2.mcp.source_detection.models import DynamicTestKind
-from agentshield.agentguard.plans_v2.platform.models import utc_now
-from agentshield.agentguard.plans_v2.platform.runtime import build_plans_v2_runtime
+from agentshield.agentguard.security_pipeline.dynamic_runtime.worker import DynamicMcpWorker
+from agentshield.agentguard.security_pipeline.input_context.hashing import stable_directory_hash
+from agentshield.agentguard.security_pipeline.mcp.source_detection.models import DynamicTestKind
+from agentshield.agentguard.security_pipeline.platform.models import utc_now
+from agentshield.agentguard.security_pipeline.platform.runtime import build_plans_v2_runtime
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("AGENTGUARD_RUN_DOCKER_TESTS") != "1",

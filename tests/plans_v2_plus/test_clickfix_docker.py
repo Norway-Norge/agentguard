@@ -9,12 +9,12 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import DynamicJobStatus
-from agentshield.agentguard.plans_v2.platform.runtime import build_plans_v2_runtime
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.command_impact import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import DynamicJobStatus
+from agentshield.agentguard.security_pipeline.platform.runtime import build_plans_v2_runtime
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.command_impact import (
     runtime_image_has_command_bundle,
 )
-from agentshield.agentguard.plans_v2.skill.dynamic_detection.worker import SkillDynamicWorker
+from agentshield.agentguard.security_pipeline.skill.dynamic_detection.worker import SkillDynamicWorker
 
 pytestmark = pytest.mark.skipif(
     os.getenv("AGENTGUARD_RUN_DOCKER_TESTS") != "1",

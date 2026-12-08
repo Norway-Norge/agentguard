@@ -16,20 +16,20 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agentshield.agentguard.plans_v2.dynamic_runtime import capabilities as capability_module
-from agentshield.agentguard.plans_v2.dynamic_runtime import cli as dynamic_cli
-from agentshield.agentguard.plans_v2.dynamic_runtime import dependencies as dependency_module
-from agentshield.agentguard.plans_v2.dynamic_runtime import probe as probe_module
-from agentshield.agentguard.plans_v2.dynamic_runtime import worker as worker_module
-from agentshield.agentguard.plans_v2.dynamic_runtime.artifacts import DynamicEvidenceStore
-from agentshield.agentguard.plans_v2.dynamic_runtime.canary import CanaryManager
-from agentshield.agentguard.plans_v2.dynamic_runtime.dependencies import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime import capabilities as capability_module
+from agentshield.agentguard.security_pipeline.dynamic_runtime import cli as dynamic_cli
+from agentshield.agentguard.security_pipeline.dynamic_runtime import dependencies as dependency_module
+from agentshield.agentguard.security_pipeline.dynamic_runtime import probe as probe_module
+from agentshield.agentguard.security_pipeline.dynamic_runtime import worker as worker_module
+from agentshield.agentguard.security_pipeline.dynamic_runtime.artifacts import DynamicEvidenceStore
+from agentshield.agentguard.security_pipeline.dynamic_runtime.canary import CanaryManager
+from agentshield.agentguard.security_pipeline.dynamic_runtime.dependencies import (
     DEPENDENCY_BUILDER_VERSION,
     ContainerDependencyBuilder,
     DependencyPreparationError,
     python_runtime_environment,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.entrypoint import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.entrypoint import (
     McpTransport,
     TransportDiscoveryError,
     UnsupportedTransportError,
@@ -41,11 +41,11 @@ from agentshield.agentguard.plans_v2.dynamic_runtime.entrypoint import (
     scanner_adapter_eligible,
     scanner_adapter_target_name,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.injection_assessment import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.injection_assessment import (
     InjectionVerdict,
     McpOutputInjectionAssessor,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.models import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.models import (
     DynamicAttemptStatus,
     DynamicAuthorization,
     DynamicDiscoverySession,
@@ -60,8 +60,8 @@ from agentshield.agentguard.plans_v2.dynamic_runtime.models import (
     OracleResult,
     OracleVerdict,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.oracle import CompositeOracle
-from agentshield.agentguard.plans_v2.dynamic_runtime.probe import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.oracle import CompositeOracle
+from agentshield.agentguard.security_pipeline.dynamic_runtime.probe import (
     HttpProbeError,
     McpHttpProbe,
     McpStdioProbe,
@@ -70,30 +70,30 @@ from agentshield.agentguard.plans_v2.dynamic_runtime.probe import (
     build_tool_arguments,
     diagnose_process_output,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.redecision import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.redecision import (
     DynamicRedecisionService,
     DynamicResultIntegrityError,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.sandbox import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.sandbox import (
     DockerSandboxPolicy,
     StructuredEntrypoint,
     build_docker_run_command,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.state_machine import DynamicJobStateMachine
-from agentshield.agentguard.plans_v2.dynamic_runtime.storage import SQLiteDynamicJobStore
-from agentshield.agentguard.plans_v2.dynamic_runtime.worker import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.state_machine import DynamicJobStateMachine
+from agentshield.agentguard.security_pipeline.dynamic_runtime.storage import SQLiteDynamicJobStore
+from agentshield.agentguard.security_pipeline.dynamic_runtime.worker import (
     DockerContainerStartError,
     DynamicMcpWorker,
 )
-from agentshield.agentguard.plans_v2.input_context.hashing import stable_directory_hash
-from agentshield.agentguard.plans_v2.input_context.models import McpServerConfiguration
-from agentshield.agentguard.plans_v2.mcp.source_detection.models import (
+from agentshield.agentguard.security_pipeline.input_context.hashing import stable_directory_hash
+from agentshield.agentguard.security_pipeline.input_context.models import McpServerConfiguration
+from agentshield.agentguard.security_pipeline.mcp.source_detection.models import (
     DynamicTestCandidate,
     DynamicTestKind,
 )
-from agentshield.agentguard.plans_v2.platform.models import utc_now
-from agentshield.agentguard.plans_v2.platform.reporting.reporters import _component_ledger
-from agentshield.agentguard.plans_v2.platform.runtime import build_plans_v2_runtime
+from agentshield.agentguard.security_pipeline.platform.models import utc_now
+from agentshield.agentguard.security_pipeline.platform.reporting.reporters import _component_ledger
+from agentshield.agentguard.security_pipeline.platform.runtime import build_plans_v2_runtime
 
 
 def test_server_discovery_session_is_reused_only_for_exact_artifact(
@@ -670,7 +670,7 @@ def test_dependency_builder_uses_fixed_container_command_and_artifact_hash(
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr(
-        "agentshield.agentguard.plans_v2.dynamic_runtime.dependencies._run",
+        "agentshield.agentguard.security_pipeline.dynamic_runtime.dependencies._run",
         completed,
     )
     source_hash = stable_directory_hash(source)
@@ -818,7 +818,7 @@ def test_unpinned_python_requirements_use_binary_only_proxy_then_offline_install
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr(
-        "agentshield.agentguard.plans_v2.dynamic_runtime.dependencies._run",
+        "agentshield.agentguard.security_pipeline.dynamic_runtime.dependencies._run",
         completed,
     )
     builder = ContainerDependencyBuilder(
@@ -1928,7 +1928,7 @@ def test_nested_self_contained_server_ignores_unscoped_root_requirements_and_cac
     )
     (local_package / "__init__.py").write_text("def run(value): return value\n", encoding="utf-8")
     monkeypatch.setattr(
-        "agentshield.agentguard.plans_v2.dynamic_runtime.dependencies._run",
+        "agentshield.agentguard.security_pipeline.dynamic_runtime.dependencies._run",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError("self-contained source must not run an installer")
         ),

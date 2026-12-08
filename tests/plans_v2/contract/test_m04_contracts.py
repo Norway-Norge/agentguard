@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from agentshield.agentguard.plans_v2.skill.risk_gate import SkillRiskDecision, SkillRiskGateService
+from agentshield.agentguard.security_pipeline.skill.risk_gate import SkillRiskDecision, SkillRiskGateService
 from agentshield.agentguard.tests.plans_v2.m04_helpers import cluster_result, make_skill_raw
 
 

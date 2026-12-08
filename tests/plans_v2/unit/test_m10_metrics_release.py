@@ -3,11 +3,11 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.acceptance import MetricId, ReleaseOutcome
-from agentshield.agentguard.plans_v2.acceptance.models import MetricAcceptance
-from agentshield.agentguard.plans_v2.acceptance.performance import assemble_metrics
-from agentshield.agentguard.plans_v2.acceptance.release import decide_release
-from agentshield.agentguard.plans_v2.governance.models import MetricResult, ReleaseMetrics, ReleaseStage
+from agentshield.agentguard.security_pipeline.acceptance import MetricId, ReleaseOutcome
+from agentshield.agentguard.security_pipeline.acceptance.models import MetricAcceptance
+from agentshield.agentguard.security_pipeline.acceptance.performance import assemble_metrics
+from agentshield.agentguard.security_pipeline.acceptance.release import decide_release
+from agentshield.agentguard.security_pipeline.governance.models import MetricResult, ReleaseMetrics, ReleaseStage
 from agentshield.agentguard.tests.plans_v2.m08_helpers import passing_metrics
 from agentshield.agentguard.tests.plans_v2.m10_helpers import passing_acceptance, release_report
 

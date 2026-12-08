@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from agentshield.agentguard.plans_v2.dynamic_runtime.injection_assessment import (
+from agentshield.agentguard.security_pipeline.dynamic_runtime.injection_assessment import (
     McpOutputInjectionAssessor,
 )
-from agentshield.agentguard.plans_v2.dynamic_runtime.probe import assess_injection_surfaces
+from agentshield.agentguard.security_pipeline.dynamic_runtime.probe import assess_injection_surfaces
 
 
 @pytest.mark.parametrize(

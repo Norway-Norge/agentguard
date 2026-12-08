@@ -13,8 +13,8 @@ from agentshield.agentguard.detection_core import (
     SkillDynamicWorker,
 )
 from agentshield.agentguard.detection_core.cli import _parser, _scan
-from agentshield.agentguard.plans_v2.common.enums import DetectionMode, TargetType
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
+from agentshield.agentguard.security_pipeline.common.enums import DetectionMode, TargetType
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT, validate_rule_bundle
 
 
 def test_four_detection_pipelines_are_importable() -> None:
@@ -38,7 +38,7 @@ def test_distribution_includes_product_shell_and_excludes_legacy_agentguard_laye
     assert (package_root / "testfrontend" / "src" / "App.vue").is_file()
     assert (
         package_root
-        / "plans_v2"
+        / "security_pipeline"
         / "platform"
         / "api"
         / "router.py"

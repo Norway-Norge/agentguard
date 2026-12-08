@@ -4,13 +4,13 @@ import pytest
 from pydantic import ValidationError
 
 from agentshield.agentguard.contracts.v1 import ReachabilityStatus
-from agentshield.agentguard.plans_v2.common.contracts import (
+from agentshield.agentguard.security_pipeline.common.contracts import (
     AnalysisCoverage,
     IntentAssessment,
     UncertaintyAssessment,
 )
-from agentshield.agentguard.plans_v2.common.contracts.uncertainty import UncertaintyReason
-from agentshield.agentguard.plans_v2.common.enums import (
+from agentshield.agentguard.security_pipeline.common.contracts.uncertainty import UncertaintyReason
+from agentshield.agentguard.security_pipeline.common.enums import (
     AnalysisOutcomeStatus,
     AnalysisStatus,
     ExecutionProof,
@@ -19,9 +19,9 @@ from agentshield.agentguard.plans_v2.common.enums import (
     PathReachability,
     UncertaintyImpact,
 )
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.evidence.service import EvidenceService
-from agentshield.agentguard.plans_v2.intent import IntentAssessmentService
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.evidence.service import EvidenceService
+from agentshield.agentguard.security_pipeline.intent import IntentAssessmentService
 from agentshield.agentguard.tests.plans_v2.m02_helpers import TARGET_HASH, make_raw
 
 

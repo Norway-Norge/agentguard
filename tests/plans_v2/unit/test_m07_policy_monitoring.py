@@ -4,11 +4,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from agentshield.agentguard.plans_v2.evidence import EvidenceService
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine, OracleStatus
-from agentshield.agentguard.plans_v2.evidence.models import ClusterResult, EvidenceGraph
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import RemoteTool, ToolSnapshotSet
-from agentshield.agentguard.plans_v2.mcp.risk_gate import (
+from agentshield.agentguard.security_pipeline.evidence import EvidenceService
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine, OracleStatus
+from agentshield.agentguard.security_pipeline.evidence.models import ClusterResult, EvidenceGraph
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import RemoteTool, ToolSnapshotSet
+from agentshield.agentguard.security_pipeline.mcp.risk_gate import (
     AuditAction,
     ConnectionRecommendation,
     McpRiskGateService,

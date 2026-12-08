@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {"id":"S-AST-IMPORT-001","api_family":"dynamic_import","condition":"nonconstant_first_arg","severity":"medium","confidence":0.86,"category":"S06","root_cause":"dynamic_import","impact":"An unbounded value controls a module import.","labels":["USER_CONTROLLED"],"signals":["dynamic_module"]},
+    {"id":"S-AST-DESER-001","api_family":"deserialization","condition":"any_call","severity":"high","confidence":0.92,"category":"S03","root_cause":"unsafe_deserialization","impact":"Untrusted serialized data can execute code.","labels":["FILE_CONTENT"],"signals":[]},
+    {"id":"S-AST-TLS-001","api_family":"network_requests","condition":"verify_false","severity":"medium","confidence":0.9,"category":"S02","root_cause":"tls_verification_disabled","impact":"Network traffic can be intercepted.","labels":["NETWORK_CONTROLLED"],"signals":["verify:false"]}
+  ]
+}

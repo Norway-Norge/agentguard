@@ -6,15 +6,15 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.evidence.enums import AnalyzerEngine
-from agentshield.agentguard.plans_v2.mcp.source_detection import (
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.evidence.enums import AnalyzerEngine
+from agentshield.agentguard.security_pipeline.mcp.source_detection import (
     DynamicTestKind,
     McpSourceDetectionService,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection.models import EngineStatus
-from agentshield.agentguard.plans_v2.mcp.source_detection.regex_engine import McpRegexAnalyzer
-from agentshield.agentguard.plans_v2.mcp.source_detection.yara_engine import _RULES
+from agentshield.agentguard.security_pipeline.mcp.source_detection.models import EngineStatus
+from agentshield.agentguard.security_pipeline.mcp.source_detection.regex_engine import McpRegexAnalyzer
+from agentshield.agentguard.security_pipeline.mcp.source_detection.yara_engine import _RULES
 from agentshield.agentguard.tests.plans_v2.m05_helpers import make_mcp_context, python_context
 
 

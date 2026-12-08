@@ -2,17 +2,17 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from agentshield.agentguard.plans_v2.governance.calibration import CalibrationService
-from agentshield.agentguard.plans_v2.governance.metrics import AcceptanceMetricGate
-from agentshield.agentguard.plans_v2.governance.models import (
+from agentshield.agentguard.security_pipeline.governance.calibration import CalibrationService
+from agentshield.agentguard.security_pipeline.governance.metrics import AcceptanceMetricGate
+from agentshield.agentguard.security_pipeline.governance.models import (
     MetricObservation,
     PerformanceObservation,
     ReleaseCandidate,
     ReproducibilityObservation,
 )
-from agentshield.agentguard.plans_v2.governance.registry import RuleRegistry
-from agentshield.agentguard.plans_v2.governance.workflow import RuleDevelopmentGate
-from agentshield.agentguard.plans_v2.rules import BUILTIN_RULE_ROOT
+from agentshield.agentguard.security_pipeline.governance.registry import RuleRegistry
+from agentshield.agentguard.security_pipeline.governance.workflow import RuleDevelopmentGate
+from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT
 
 NOW = datetime(2026, 7, 20, 8, 0, tzinfo=UTC)
 SIGNING_KEY = b"m08-test-signing-key"

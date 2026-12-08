@@ -6,13 +6,13 @@ from agentshield.agentguard.contracts.v1 import (
     SourceTrust,
     TaintLabel,
 )
-from agentshield.agentguard.plans_v2.common.contracts import TaintEndpoint, TaintPathContract, TaintStep
-from agentshield.agentguard.plans_v2.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
-from agentshield.agentguard.plans_v2.evidence.enums import (
+from agentshield.agentguard.security_pipeline.common.contracts import TaintEndpoint, TaintPathContract, TaintStep
+from agentshield.agentguard.security_pipeline.common.enums import ProofStatus, TaintState, TaintStepKind, TargetType
+from agentshield.agentguard.security_pipeline.evidence.enums import (
     AnalysisCompleteness,
     AnalyzerEngine,
 )
-from agentshield.agentguard.plans_v2.evidence.models import OriginalLocation, RawAnalyzerFinding
+from agentshield.agentguard.security_pipeline.evidence.models import OriginalLocation, RawAnalyzerFinding
 
 TARGET_HASH = "b" * 64
 LABELS = (TaintLabel.UNTRUSTED_EXTERNAL,)

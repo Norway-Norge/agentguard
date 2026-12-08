@@ -2,16 +2,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentshield.agentguard.plans_v2.evidence.models import (
+from agentshield.agentguard.security_pipeline.evidence.models import (
     SourceSymbolAttribution,
     SourceSymbolKind,
     SourceSymbolRole,
     SymbolResolution,
 )
-from agentshield.agentguard.plans_v2.mcp.source_detection import McpSourceDetectionService
-from agentshield.agentguard.plans_v2.platform.models import ReportFormat
-from agentshield.agentguard.plans_v2.platform.reporting import ReportGenerator, ReportRenderer
-from agentshield.agentguard.plans_v2.skill.detection import SkillDetectionService
+from agentshield.agentguard.security_pipeline.mcp.source_detection import McpSourceDetectionService
+from agentshield.agentguard.security_pipeline.platform.models import ReportFormat
+from agentshield.agentguard.security_pipeline.platform.reporting import ReportGenerator, ReportRenderer
+from agentshield.agentguard.security_pipeline.skill.detection import SkillDetectionService
 from agentshield.agentguard.tests.plans_v2.m03_helpers import prepare_skill
 from agentshield.agentguard.tests.plans_v2.m05_helpers import python_context
 from agentshield.agentguard.tests.plans_v2.m09_helpers import skill_result

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from agentshield.agentguard.plans_v2.common.enums import TargetType
-from agentshield.agentguard.plans_v2.platform.models import (
+from agentshield.agentguard.security_pipeline.common.enums import TargetType
+from agentshield.agentguard.security_pipeline.platform.models import (
     Actor,
     BaselineApproval,
     QueueName,
@@ -14,7 +14,7 @@ from agentshield.agentguard.plans_v2.platform.models import (
     TaskBudget,
     TaskStatus,
 )
-from agentshield.agentguard.plans_v2.skill.risk_gate import SkillRiskGateService
+from agentshield.agentguard.security_pipeline.skill.risk_gate import SkillRiskGateService
 from agentshield.agentguard.tests.plans_v2.m04_helpers import (
     TARGET_HASH,
     cluster_result,

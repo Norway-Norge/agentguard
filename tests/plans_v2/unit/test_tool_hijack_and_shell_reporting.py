@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from time import perf_counter
 
-from agentshield.agentguard.plans_v2.evidence.models import SourceSymbolKind
-from agentshield.agentguard.plans_v2.skill.detection import (
+from agentshield.agentguard.security_pipeline.evidence.models import SourceSymbolKind
+from agentshield.agentguard.security_pipeline.skill.detection import (
     SkillDetectionService,
     SkillRegexAnalyzer,
     SkillScanPlanner,

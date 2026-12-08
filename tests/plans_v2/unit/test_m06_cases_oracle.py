@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from agentshield.agentguard.plans_v2.evidence.enums import OracleStatus
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
+from agentshield.agentguard.security_pipeline.evidence.enums import OracleStatus
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection import (
     DynamicTestCategory,
     IsolationPolicy,
     SideEffectSnapshot,
@@ -9,8 +9,8 @@ from agentshield.agentguard.plans_v2.mcp.dynamic_detection import (
     evaluate_oracle,
     generate_test_cases,
 )
-from agentshield.agentguard.plans_v2.mcp.dynamic_detection.canary import build_canary
-from agentshield.agentguard.plans_v2.mcp.source_detection import (
+from agentshield.agentguard.security_pipeline.mcp.dynamic_detection.canary import build_canary
+from agentshield.agentguard.security_pipeline.mcp.source_detection import (
     DynamicTestCandidate,
     DynamicTestKind,
 )
