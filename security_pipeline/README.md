@@ -1,5 +1,7 @@
 # Plans-v2 implementation scope
 
+`English` · [中文](README_zh.md)
+
 This package contains only the implementation defined by
 `docs/superpowers/plans-v2/`.
 

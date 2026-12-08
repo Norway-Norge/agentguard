@@ -1,5 +1,7 @@
 # M08 rule governance
 
+`English` · [中文](README_zh.md)
+
 This package implements the M08 V1.1 governance boundary:
 
 - `registry.py` loads strict engine-specific YAML metadata, validates matching YARA

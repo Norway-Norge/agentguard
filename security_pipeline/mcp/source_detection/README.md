@@ -1,5 +1,7 @@
 # M05 MCP source detection
 
+`English` · [中文](README_zh.md)
+
 This package implements source-only MCP Server analysis. It recovers MCP object and
 handler relationships, runs Regex, AST, taint, composite YARA-style, and
 protocol/Schema engines, then hands every raw result to the M02 evidence service.

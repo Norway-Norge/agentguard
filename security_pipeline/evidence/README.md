@@ -1,5 +1,7 @@
 # M02 implementation map
 
+`English` · [中文](README_zh.md)
+
 This directory implements
 `docs/superpowers/plans-v2/02_统一Finding与证据聚类/统一Finding与证据聚类_实施方案_V1.1.md`.
 

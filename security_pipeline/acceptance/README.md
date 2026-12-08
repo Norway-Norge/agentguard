@@ -1,5 +1,7 @@
 # M10 implementation boundary
 
+`English` · [中文](README_zh.md)
+
 This package owns phased acceptance and release decisions. It consumes the frozen
 M00 architecture, M08 rule-release evidence, and M09 reports/Gate results; it does
 not reimplement analyzers, scoring, policy decisions, or rule promotion.

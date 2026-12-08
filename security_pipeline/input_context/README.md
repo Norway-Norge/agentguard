@@ -1,5 +1,7 @@
 # M01 implementation map
 
+`English` · [中文](README_zh.md)
+
 This directory implements
 `docs/superpowers/plans-v2/01_统一输入与上下文建模/统一输入与上下文建模_实施方案_V1.1.md`.
 

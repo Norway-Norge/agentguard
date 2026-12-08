@@ -1,5 +1,7 @@
 # M03 Skill static detection
 
+`English` · [中文](README_zh.md)
+
 This package implements the M03 boundary:
 
 Independent static rule resources are under `rules/skill/static/` at the

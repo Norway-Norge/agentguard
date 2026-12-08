@@ -1,5 +1,7 @@
 # M04 Skill risk scoring and installation Gate
 
+`English` · [中文](README_zh.md)
+
 This package consumes M02 findings, root-cause clusters, and attack paths. It applies exact
 baselines before scoring, calculates the V1.1 confidence formulas, performs constrained
 optional LLM fusion, scores each independent root-cause chain across six evidence-backed

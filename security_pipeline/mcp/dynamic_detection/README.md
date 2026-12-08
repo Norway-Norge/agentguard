@@ -1,5 +1,7 @@
 # M06 MCP remote dynamic detection
 
+`English` · [中文](README_zh.md)
+
 This package implements the authorization-gated remote execution boundary described
 by the M06 V1.1 plan.
 

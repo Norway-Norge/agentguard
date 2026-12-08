@@ -1,5 +1,7 @@
 # M07 MCP risk aggregation and connection Gate
 
+`English` · [中文](README_zh.md)
+
 This package consumes M02 root-cause clusters. It does not run scanners and does
 not count individual Findings as independent attack chains.
 

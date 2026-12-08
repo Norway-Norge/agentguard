@@ -1,12 +1,14 @@
-# AgentGuard plans-v2 检测实验室
+# AgentGuard plans-v2 detection lab (frontend)
 
-这是一个独立于现有管理端的 Vue 3 测试前端。它不在浏览器中生成检测结论，
-所有评分、安装/连接建议、Finding、污点链、Hard Block 理由和计算轨迹都来自
-plans-v2 后端报告。
+`English` · [中文](README_zh.md) · Parent: [AgentGuard](../README.md)
 
-## 启动
+A standalone Vue 3 test frontend, separate from the administration console. It generates no
+detection conclusion in the browser: every score, recommendation, finding, taint path, hard
+block reason, and calculation trace comes from the plans-v2 backend report.
 
-先在项目根目录启动 AgentGuard 后端（默认 `127.0.0.1:8081`），然后：
+## Running
+
+Start the backend from the repository root (default `127.0.0.1:8081`), then:
 
 ```powershell
 cd AGENTGUARD/testfrontend
@@ -14,59 +16,60 @@ npm install
 npm run dev
 ```
 
-访问 `http://127.0.0.1:5174`。开发服务器会把 `/api` 和 `/health` 代理到
-项目根目录 `.env` 中 `AGENTGUARD_API_PORT` 指定的后端（当前默认
-`http://127.0.0.1:8081`）。也可以复制 `.env.example` 为 `.env.local`，通过
-`VITE_AGENTGUARD_API_BASE` 指定其他后端地址。
+Open `http://127.0.0.1:5174`. The dev server proxies `/api` and `/health` to the backend port
+from the root `.env` (`AGENTGUARD_API_PORT`, default `http://127.0.0.1:8081`). Copy
+`.env.example` to `.env.local` to point `VITE_AGENTGUARD_API_BASE` at another backend.
 
-生产构建：
+Production build check:
 
 ```powershell
 npm run check
 ```
 
-## 对接的后端接口
-
-已有 plans-v2 公共接口：
+## Backend endpoints used
 
 - `POST /api/v1/scan/skill`
 - `POST /api/v1/scan/mcp/source`
 - `POST /api/v1/scan/mcp/remote`
-- `POST /api/v1/authorizations/remote`（`admin` 创建短期动态测试授权）
+- `POST /api/v1/authorizations/remote` (`admin` creates a short-lived dynamic-test authorization)
 - `GET /api/v1/tasks/{task_id}`
 - `GET /api/v1/tasks/{task_id}/report?format=json`
 - `GET /api/v1/tasks/{task_id}/findings`
 - `GET /api/v1/tasks/{task_id}/gate`
 - `GET /api/v1/tasks/{task_id}/dynamic-evidence`
 
-浏览器上传使用以下 multipart 入口：
+Browser uploads use these multipart routes:
 
 - `POST /api/v1/scan/skill/upload`
 - `POST /api/v1/scan/mcp/source/upload`
 
-表单字段为 `file`、`target_hash`、`rule_version` 和 `scoring_version`。其中
-`target_hash` 是浏览器对原始上传文件计算的 SHA-256。上传入口应把文件保存到
-受控暂存区，再转换为现有的 `archive-ref://` 输入引用；不得让静态分析器直接访问
-用户源目录。当前 plans-v2 后端已提供这些上传入口；若服务未重启到最新代码，页面会显示
-API 连接或路由错误。
+The form fields are `file`, `target_hash`, `rule_version`, and `scoring_version`, where
+`target_hash` is the SHA-256 the browser computed over the original upload. The upload route
+must stage the file in a controlled area and convert it into an existing `archive-ref://`
+input reference; static analyzers must never read the user's source directory directly. These
+upload routes already exist in the backend; if the service has not been restarted on the
+latest code, the page shows a connection or route error.
 
-外部源码链接必须同时提供后端已验证的内容 SHA-256。页面不会用 URL 字符串摘要冒充
-源码摘要。MCP 远程检测还必须提供后端预注册、与目标和威胁配置严格绑定的授权 ID。
-内置动态执行器当前只开放无凭据的 Streamable HTTP；需要认证 Header 的目标会
-fail-closed，必须先接入部署侧 Secret Resolver，Header 明文不会进入本系统。
+An external source link must also carry a backend-verified content SHA-256. The page never
+presents a digest of the URL string as the source digest. MCP remote scans additionally need
+an authorization ID pre-registered in the backend and bound to the exact target and threat
+profile. The built-in dynamic executor currently offers only credential-free Streamable HTTP;
+a target that needs authentication headers fails closed until a deployment-side secret
+resolver is wired in, because plaintext header values never enter this system.
 
-## 页面覆盖的功能点
+## What the page covers
 
-- Skill 本地文件或外部 HTTPS 源码链接提交
-- MCP 源码文件、外部源码链接或授权远程 Server 提交
-- 异步任务状态轮询与失败原因
-- 0–100 风险分、风险级别、安装/连接建议和 Gate 结论
-- Finding 严重度、引擎、位置、可信度、可达性、证据与缓解措施
-- `TaintPathContract` Source → Transform/Guard/Sanitizer → Sink 可视化
-- 恶意目标的 Hard Block 编码、具体理由、关联 Finding/Call
-- M01–M09 检测过程、参与引擎、原始计算轨迹和 MCP 动态证据
-- 规则包、评分配置、目标摘要和 LLM 参与情况
-- 原始 JSON 报告查看与导出
+- Submitting a Skill as a local file or an external HTTPS source link
+- Submitting an MCP source file, an external source link, or an authorized remote server
+- Asynchronous task polling and failure reasons
+- 0–100 risk score, risk level, install/connect recommendation, and Gate conclusion
+- Finding severity, engine, location, confidence, reachability, evidence, and mitigation
+- `TaintPathContract` visualization of Source → Transform/Guard/Sanitizer → Sink
+- Hard block code, concrete reason, and linked Finding/Call for malicious targets
+- M01–M09 detection process, participating engines, raw calculation trace, and MCP dynamic evidence
+- Rule bundle, scoring configuration, target digest, and LLM participation
+- Raw JSON report inspection and export
 
-身份通过 plans-v2 现有的 `X-Actor` 和 `X-Roles` Header 传递，可在右上角设置中
-调整。页面不会收集远程 MCP 的明文 Token、Cookie 或 API Key。
+Identity travels in the existing `X-Actor` and `X-Roles` headers and can be changed in the
+settings panel at the top right. The page never collects plaintext tokens, cookies, or API
+keys for a remote MCP server.

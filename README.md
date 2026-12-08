@@ -1,30 +1,48 @@
 # AgentGuard
 
-AgentGuard 是面向 AI Agent 生态的安全检测项目，针对 Skill 和 MCP 服务的输入、源码、配置及运行行为进行分析，并生成风险结论和可追溯的证据报告。
+AgentGuard is a security detection project for the AI Agent ecosystem. It analyses the
+input, source code, configuration, and runtime behaviour of Skills and MCP servers, and
+produces risk conclusions with traceable evidence reports.
 
-## 功能
+`English` · [中文](README_zh.md)
 
-- **Skill 检测**：分析指令、源码、依赖和命令，识别潜在的注入、数据泄露、危险操作及供应链风险。
-- **MCP 检测**：检查 MCP 配置和源码，并支持对已授权的远程服务进行动态检测。
-- **证据与风险决策**：汇聚检测结果、污点路径和来源信息，输出风险评分、阻断理由及建议。
-- **任务与报告**：提供异步扫描任务、报告查询、审计记录和 Vue 测试界面。
-- **可选 LLM 审核**：通过兼容 OpenAI 的接口对检测结果进行语义审核；需自行配置模型和凭据。
+## Capabilities
 
-## 项目结构
+- **Skill detection** — analyses instructions, source code, dependencies, and commands to
+  identify injection, data exfiltration, dangerous operations, and supply-chain risk.
+- **MCP detection** — inspects MCP configuration and server source, and supports dynamic
+  detection against remote services that hold a pre-registered authorization.
+- **Evidence and risk decisions** — fuses detector output, taint paths, and provenance into
+  risk scores, hard-block reasons, and installation/connection recommendations.
+- **Tasks and reports** — asynchronous scan tasks, report queries, hash-chained audit
+  records, and a Vue test frontend.
+- **Optional LLM review** — semantic review of detection results over an OpenAI-compatible
+  API; model choice and credentials are supplied by the operator.
 
-| 路径 | 内容 |
+## Repository layout
+
+| Path | Contents |
 | --- | --- |
-| `detection_core/` | 检测 API、命令行入口和资产风险评估 |
-| `security_pipeline/` | 输入处理、检测、动态运行、证据融合、风险门控和平台服务 |
-| `rules/` | 检测规则、评分配置及规则校验数据 |
-| `deploy/dynamic/` | 动态检测容器和探针 |
-| `testfrontend/` | Vue 3 检测界面 |
-| `tests/` | 单元、契约、集成和验收测试 |
-| `tools/` | 检测及评测工具 |
+| [`detection_core/`](detection_core/README.md) | Detection API, CLI entry point, and asset-risk evaluation |
+| [`security_pipeline/`](security_pipeline/README.md) | Input handling, detection, dynamic runtime, evidence fusion, risk gating, and platform services |
+| [`rules/`](rules/README.md) | Detection rules, scoring configuration, and rule-validation data |
+| [`contracts/`](contracts/README.md) | Versioned cross-service data contracts |
+| [`core/`](core/README.md) | Shared identifier and redaction utilities |
+| [`deploy/dynamic/`](deploy/dynamic/README.md) | Dynamic-detection images and probes |
+| [`testfrontend/`](testfrontend/README.md) | Vue 3 detection UI |
+| [`tests/`](tests/README.md) | Unit, contract, integration, and acceptance tests |
+| [`tools/`](tools/README.md) | Detection and benchmark tooling |
+| [`scripts/`](scripts/README.md) | Repository maintenance scripts |
 
-## 运行环境
+Every directory in this repository carries a `README.md` (English) and a `README_zh.md`
+(Chinese) that describe its own scope, file map, and boundaries.
 
-后端使用 Python 3.12，前端要求 Node.js >= 22.12 和 npm >= 10。Python 代码使用 `agentshield.agentguard` 包路径，因此将仓库放在 `agentshield/agentguard` 下，并将 `agentshield` 的父目录加入 `PYTHONPATH`。例如：
+## Requirements
+
+The backend targets Python 3.12; the frontend requires Node.js >= 22.12 and npm >= 10.
+Python code is imported as the `agentshield.agentguard` package, so clone the repository
+into a directory named `agentshield/agentguard` and put the parent of `agentshield` on
+`PYTHONPATH`:
 
 ```bash
 mkdir -p agentshield
@@ -36,7 +54,7 @@ python -m pip install -r requirements.txt
 export PYTHONPATH="$(cd ../.. && pwd)"
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force agentshield
@@ -48,15 +66,17 @@ python -m pip install -r requirements.txt
 $env:PYTHONPATH = (Resolve-Path ../..).Path
 ```
 
-运行测试时安装 `python -m pip install -r requirements-dev.txt`。后端默认监听 `127.0.0.1:8081`，配置项使用 `AGENTGUARD_` 前缀，详见 [`config.py`](config.py)。
+Install `python -m pip install -r requirements-dev.txt` to run the tests. The backend
+listens on `127.0.0.1:8081` by default, and every setting uses the `AGENTGUARD_` prefix;
+see [`config.py`](config.py).
 
-在 Python 环境准备好后，可通过模块入口启动后端：
+With the Python environment ready, start the backend through the module entry point:
 
 ```bash
 python -m agentshield.agentguard.detection_core.api
 ```
 
-启动前端：
+Start the frontend:
 
 ```bash
 cd testfrontend
@@ -64,50 +84,69 @@ npm install
 npm run dev
 ```
 
-访问 `http://127.0.0.1:5174`。前端配置与 API 说明见 [前端 README](testfrontend/README.md)。动态检测需要相应容器运行环境和目标授权；远程 MCP 扫描需要预先登记授权。
+Open `http://127.0.0.1:5174`. Frontend configuration and the API surface are documented in
+the [frontend README](testfrontend/README.md). Dynamic detection needs the container
+runtime and an authorization for the target; remote MCP scans need a pre-registered
+authorization.
 
-## 已有测试结果
+## Recorded evaluation results
 
-以下数据来自已有本地评测记录，并非本次 README 编写时重新运行的结果。评测数据与日志未包含在当前仓库中。
+The numbers below come from existing local evaluation runs; they were not re-executed
+while writing this README, and the evaluation data and logs are not part of this
+repository.
 
 ### SkillTrustBench
 
-本地 `skilltrustbench-556-llm.log` 记录了从 SkillTrustBench `benchmark_full_v1.0` 选取的 556 个样本，启用了 `deepseek-chat` LLM 审核。日志记录 3 个样本扫描出错；LLM 审核状态包含 424 个完成、66 个部分完成和 63 个失败。
+A local `skilltrustbench-556-llm.log` covers 556 samples selected from SkillTrustBench
+`benchmark_full_v1.0` with `deepseek-chat` LLM review enabled. The log records 3 samples
+that failed to scan and LLM review statuses of 424 completed, 66 partially completed, and
+63 failed.
 
-| 日志汇总指标 | 结果 |
+| Metric from the log summary | Result |
 | --- | ---: |
-| 二分类准确率 | 95.03% |
+| Binary accuracy | 95.03% |
 | F1 | 96.65% |
-| 召回率 | 96.90% |
-| 精确率 | 96.40% |
-| 假阳性率 | 8.43% |
+| Recall | 96.90% |
+| Precision | 96.40% |
+| False-positive rate | 8.43% |
 
-日志的实际分类结果如下，行为预期类别，列为预测类别：
+The classification outcomes recorded in that log (rows are expected, columns predicted):
 
-| 预期类别 | normal | suspicious | malicious | error |
+| Expected | normal | suspicious | malicious | error |
 | --- | ---: | ---: | ---: | ---: |
 | normal | 152 | 10 | 4 | 0 |
 | suspicious | 6 | 88 | 11 | 0 |
 | malicious | 6 | 10 | 266 | 3 |
 
-按上述矩阵及当前评测脚本的二分类口径（normal 对 suspicious/malicious，错误计为不正确）计算，准确率为 **527/556，即 94.78%**，与日志汇总中的 95.03% 不一致。日志中的其他汇总指标按原值列出，其计算口径未在该日志中说明，因此应结合混淆矩阵解读。
+Recomputing binary accuracy from that matrix with the current evaluation script's rule
+(normal versus suspicious/malicious, errors counted as incorrect) gives **527/556, i.e.
+94.78%**, which does not agree with the 95.03% in the log summary. The other summary
+metrics are reproduced as stated; their exact denominator is not documented in the log, so
+they should be read together with the confusion matrix.
 
-评测工具为 [`tools/run_skilltrustbench.py`](tools/run_skilltrustbench.py)。数据集需自行提供；复现还需相应模型配置和原始样本选择条件。
+The evaluation tool is [`tools/run_skilltrustbench.py`](tools/run_skilltrustbench.py). The
+dataset must be supplied separately, and reproduction also needs the matching model
+configuration and the original sample-selection criteria.
 
-### MCP Config 合成契约评测
+### MCP Config synthetic contract benchmark
 
-本地保存的 `mcp_config_contract_v1` 结果记录了 180 个合成样本，覆盖 A1–A13，恶意和良性样本各 90 个。版本为 benchmark `1.0.0`、检测引擎 `mcp-config-1.0.0`，随机种子为 `20260808`。
+The locally stored `mcp_config_contract_v1` result covers 180 synthetic samples spanning
+A1–A13, 90 malicious and 90 benign, with benchmark version `1.0.0`, detection engine
+`mcp-config-1.0.0`, and random seed `20260808`.
 
-| TP | TN | FP | FN | 准确率 | 召回率 | 漏报率 |
+| TP | TN | FP | FN | Accuracy | Recall | Miss rate |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 90 | 90 | 0 | 0 | 100% | 100% | 0% |
 
-记录显示两次运行的产物和指标一致。这是合成契约样本上的结果，不能直接代表真实场景中的检测效果。评测生成器见 [`tools/run_mcp_config_contract_benchmark.py`](tools/run_mcp_config_contract_benchmark.py)，其输出目录默认被 Git 忽略。
+Both recorded runs produced identical artifacts and metrics. These are results on synthetic
+contract samples and do not directly represent detection quality in real scenarios. The
+generator is [`tools/run_mcp_config_contract_benchmark.py`](tools/run_mcp_config_contract_benchmark.py);
+its output directory is ignored by Git.
 
-## 更多文档
+## Further documentation
 
-- [模块说明](security_pipeline/README.md)
-- [规则包](rules/README.md)
-- [平台接口与权限](security_pipeline/platform/README.md)
-- [Skill 检测](security_pipeline/skill/detection/README.md)
-- [MCP 动态检测](security_pipeline/mcp/dynamic_detection/README.md)
+- [Module map](security_pipeline/README.md)
+- [Rule bundle](rules/README.md)
+- [Platform API and permissions](security_pipeline/platform/README.md)
+- [Skill detection](security_pipeline/skill/detection/README.md)
+- [MCP dynamic detection](security_pipeline/mcp/dynamic_detection/README.md)
