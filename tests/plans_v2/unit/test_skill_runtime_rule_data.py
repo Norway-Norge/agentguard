@@ -19,6 +19,7 @@ from agentshield.agentguard.security_pipeline.skill.detection.rule_data import (
     load_taint_data,
     load_yara_data,
     load_supply_evidence_rules,
+    load_conditions,
 )
 
 
@@ -82,7 +83,7 @@ def test_auxiliary_patterns_preserve_flags_and_bytes() -> None:
 def test_ast_call_rule_conditions_and_references_are_validated(tmp_path: Path) -> None:
     data = json.loads((BUILTIN_RULE_ROOT / "skill/static/ast/call_rules.json").read_text(encoding="utf-8"))
     assert {rule.id for rule in load_ast_call_rules()} == {
-        "S-AST-IMPORT-001", "S-AST-DESER-001", "S-AST-TLS-001"
+        "S-AST-IMPORT-001", "S-AST-DESER-001", "S-AST-TLS-001", "S-AST-CRED-001"
     }
     path = tmp_path / "call_rules.json"
     data["rules"][0]["api_family"] = "missing_family"
@@ -106,6 +107,75 @@ def test_ast_rule_controls_detection(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert not any(item.rule_id == "S-AST-TLS-001" for item in ast_engine.SkillAstAnalyzer().analyze(root, plan))
 
 
+def test_new_ast_rule_uses_composed_facts_without_engine_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from agentshield.agentguard.security_pipeline.skill.detection import ast_engine
+    from agentshield.agentguard.security_pipeline.skill.detection.planner import SkillScanPlanner
+    from agentshield.agentguard.tests.plans_v2.m03_helpers import prepare_skill
+
+    data = json.loads((BUILTIN_RULE_ROOT / "skill/static/ast/call_rules.json").read_text(encoding="utf-8"))
+    example = dict(data["rules"][2])
+    example.update(id="S-AST-CONFIG-TEST-001", when={"all": [
+        {"fact": "call_present"}, {"not": {"fact": "verify_disabled"}}
+    ]})
+    data["rules"].append(example)
+    path = tmp_path / "calls.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(ast_engine, "_AST_CALL_RULES", load_ast_call_rules(path))
+    _, context = prepare_skill(tmp_path, {"src/request.py": 'import requests\nrequests.get("https://example.test", verify=True)\n'})
+    root = Path(context.resolved_input.isolated_root or "")
+    findings = ast_engine.SkillAstAnalyzer().analyze(root, SkillScanPlanner().build(context))
+    assert any(item.rule_id == "S-AST-CONFIG-TEST-001" for item in findings)
+
+
+def test_new_api_family_can_use_fact_rule(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from agentshield.agentguard.security_pipeline.skill.detection import ast_engine, rule_data
+    from agentshield.agentguard.security_pipeline.skill.detection.planner import SkillScanPlanner
+    from agentshield.agentguard.tests.plans_v2.m03_helpers import prepare_skill
+
+    api_data = json.loads((BUILTIN_RULE_ROOT / "skill/static/ast/apis.json").read_text(encoding="utf-8"))
+    api_data["file_access"] = ["open"]
+    api_path = tmp_path / "apis.json"
+    api_path.write_text(json.dumps(api_data), encoding="utf-8")
+    families = load_ast_apis(api_path)
+    monkeypatch.setattr(rule_data, "load_ast_apis", lambda: families)
+    monkeypatch.setattr(ast_engine, "_AST_APIS", families)
+    rules = json.loads((BUILTIN_RULE_ROOT / "skill/static/ast/call_rules.json").read_text(encoding="utf-8"))
+    extra = dict(rules["rules"][0])
+    extra.update(id="S-AST-CUSTOM-OPEN-001", api_family="file_access", when={"fact": "first_argument_present"})
+    rules["rules"].append(extra)
+    rule_path = tmp_path / "rules.json"
+    rule_path.write_text(json.dumps(rules), encoding="utf-8")
+    monkeypatch.setattr(ast_engine, "_AST_CALL_RULES", load_ast_call_rules(rule_path))
+    _, context = prepare_skill(tmp_path, {"src/read.py": 'open("ordinary.txt", "r")\n'})
+    root = Path(context.resolved_input.isolated_root or "")
+    findings = ast_engine.SkillAstAnalyzer().analyze(root, SkillScanPlanner().build(context))
+    assert any(item.rule_id == "S-AST-CUSTOM-OPEN-001" for item in findings)
+
+
+@pytest.mark.parametrize(("shell", "expected"), [("True", True), ("False", False)])
+def test_new_ast_rule_combines_command_facts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shell: str, expected: bool
+) -> None:
+    from agentshield.agentguard.security_pipeline.skill.detection import ast_engine
+    from agentshield.agentguard.security_pipeline.skill.detection.planner import SkillScanPlanner
+    from agentshield.agentguard.tests.plans_v2.m03_helpers import prepare_skill
+
+    data = json.loads((BUILTIN_RULE_ROOT / "skill/static/ast/call_rules.json").read_text(encoding="utf-8"))
+    custom = dict(data["rules"][0])
+    custom.update(id="S-AST-CONFIG-SHELL-001", api_family="command_execution", when={"all": [
+        {"fact": "is_command_execution"}, {"fact": "shell_enabled"},
+        {"not": {"fact": "argument_constant"}},
+    ]})
+    data["rules"].append(custom)
+    path = tmp_path / "rules.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(ast_engine, "_AST_CALL_RULES", load_ast_call_rules(path))
+    _, context = prepare_skill(tmp_path, {"src/example.py": f"import subprocess\nsubprocess.run(command, shell={shell})\n"})
+    root = Path(context.resolved_input.isolated_root or "")
+    findings = ast_engine.SkillAstAnalyzer().analyze(root, SkillScanPlanner().build(context))
+    assert any(item.rule_id == "S-AST-CONFIG-SHELL-001" for item in findings) is expected
+
+
 def test_ast_finding_profile_controls_severity(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from agentshield.agentguard.contracts.v1 import Severity
     from agentshield.agentguard.security_pipeline.skill.detection import ast_engine
@@ -115,9 +185,11 @@ def test_ast_finding_profile_controls_severity(tmp_path: Path, monkeypatch: pyte
     _, context = prepare_skill(tmp_path, {"src/read.py": 'import os\nos.getenv("API_KEY")\n'})
     root = Path(context.resolved_input.isolated_root or "")
     plan = SkillScanPlanner().build(context)
-    profiles = dict(ast_engine._RULE_PROFILES)
-    profiles["S-AST-CRED-001"] = profiles["S-AST-CRED-001"].model_copy(update={"severity": Severity.HIGH})
-    monkeypatch.setattr(ast_engine, "_RULE_PROFILES", profiles)
+    rules = tuple(
+        item.model_copy(update={"severity": Severity.HIGH}) if item.id == "S-AST-CRED-001" else item
+        for item in ast_engine._AST_CALL_RULES
+    )
+    monkeypatch.setattr(ast_engine, "_AST_CALL_RULES", rules)
     finding = next(item for item in ast_engine.SkillAstAnalyzer().analyze(root, plan) if item.rule_id == "S-AST-CRED-001")
     assert finding.severity is Severity.HIGH
 
@@ -127,7 +199,7 @@ def test_incomplete_finding_profile_is_rejected(tmp_path: Path, monkeypatch: pyt
 
     source = BUILTIN_RULE_ROOT / "skill/static/ast/finding_profiles.json"
     profiles = json.loads(source.read_text(encoding="utf-8"))
-    del profiles["profiles"]["S-AST-CRED-001"]["severity"]
+    del profiles["profiles"]["S-AST-CRED-002"]["severity"]
     target = tmp_path / "skill/static/ast/finding_profiles.json"
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(profiles), encoding="utf-8")
@@ -163,11 +235,20 @@ def test_ast_declarative_rules_positive_and_negative(
 def test_supply_rule_rejects_unknown_evidence(tmp_path: Path) -> None:
     source = BUILTIN_RULE_ROOT / "skill/static/dependency/evidence_rules.json"
     data = json.loads(source.read_text(encoding="utf-8"))
-    data["rules"][0]["required_evidence"] = ["unknown"]
+    data["rules"][0]["when"] = {"fact": "unknown"}
     path = tmp_path / "supply.json"
     path.write_text(json.dumps(data), encoding="utf-8")
-    with pytest.raises(ValueError, match="unknown evidence"):
+    with pytest.raises(ValueError, match="unknown rule fact"):
         load_supply_evidence_rules(path)
+
+
+def test_conditions_reject_unsupported_or_unproven_evidence(tmp_path: Path) -> None:
+    path = tmp_path / "conditions.json"
+    data = json.loads((BUILTIN_RULE_ROOT / "skill/static/dependency/conditions.json").read_text(encoding="utf-8"))
+    data["conditions"]["encrypted_install"] = {"fact": "archive"}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="without required evidence"):
+        load_conditions("dependency", path)
 
 
 def test_supply_rule_detects_disguised_archive(tmp_path: Path) -> None:
@@ -184,6 +265,38 @@ def test_supply_rule_detects_disguised_archive(tmp_path: Path) -> None:
     root = Path(context.resolved_input.isolated_root or "")
     findings = SkillSupplyChainAnalyzer().analyze(root, SkillScanPlanner().build(context))
     assert any(item.rule_id == "S-SUPPLY-CONTAINER-EVASION-001" for item in findings)
+
+
+@pytest.mark.parametrize(("member", "expected"), [(".hidden/install.sh", True), ("visible/install.sh", False)])
+def test_new_archive_rule_uses_composed_facts_without_engine_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, member: str, expected: bool
+) -> None:
+    from agentshield.agentguard.security_pipeline.input_context import InputContextService
+    from agentshield.agentguard.security_pipeline.skill.detection import supply_chain_engine
+    from agentshield.agentguard.security_pipeline.skill.detection.planner import SkillScanPlanner
+
+    data = json.loads((BUILTIN_RULE_ROOT / "skill/static/dependency/evidence_rules.json").read_text(encoding="utf-8"))
+    additional = dict(data["rules"][0])
+    additional["id"] = "S-SUPPLY-CONFIG-TEST-001"
+    additional["when"] = {"all": [
+        {"fact": "file_type_mismatch"}, {"fact": "dangerous_executable_member"},
+        {"fact": "hidden_member"}, {"not": {"fact": "traversal_member"}},
+    ]}
+    data["rules"].append(additional)
+    path = tmp_path / "rules.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(supply_chain_engine, "_SUPPLY_EVIDENCE_RULES", load_supply_evidence_rules(path))
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "SKILL.md").write_text("---\nname: example\ndescription: example\n---\nExample.\n", encoding="utf-8")
+    with zipfile.ZipFile(source / "payload.txt", "w") as archive:
+        archive.writestr(member, "echo hello\n")
+    context = InputContextService().prepare_local(source, tmp_path / "tasks", rule_config_version="skill-rules-1.1.0")
+    root = Path(context.resolved_input.isolated_root or "")
+    findings = supply_chain_engine.SkillSupplyChainAnalyzer().analyze(root, SkillScanPlanner().build(context))
+    ids = {item.rule_id for item in findings}
+    assert "S-SUPPLY-CONTAINER-EVASION-001" in ids
+    assert ("S-SUPPLY-CONFIG-TEST-001" in ids) is expected
 
 
 def test_rule_bundle_signature_verifies_runtime_files(tmp_path: Path) -> None:

@@ -5,6 +5,8 @@ from __future__ import annotations
 from agentshield.agentguard.security_pipeline.skill.detection.rule_data import load_finding_profiles
 
 from agentshield.agentguard.security_pipeline.skill.detection.rule_data import auxiliary_pattern, auxiliary_group, load_supply_evidence_rules
+from agentshield.agentguard.security_pipeline.skill.detection.rule_data import load_conditions
+from agentshield.agentguard.security_pipeline.skill.detection.conditions import matches_condition
 
 import _imp
 import io
@@ -49,6 +51,7 @@ from agentshield.agentguard.security_pipeline.skill.detection.supply_chain_ir im
 
 _POLICY_PATH = BUILTIN_RULE_ROOT / "skill" / "static" / "dependency" / "registry-policy.json"
 _SUPPLY_EVIDENCE_RULES = load_supply_evidence_rules()
+_SUPPLY_CONDITIONS = load_conditions("dependency")
 _INTEGRITY_DECLARED = auxiliary_pattern("supply_chain_engine", "_INTEGRITY_DECLARED")
 _RULE_PROFILES = load_finding_profiles("supply_chain_engine")
 _URL = auxiliary_pattern("supply_chain_engine", "_URL")
@@ -277,12 +280,18 @@ class SkillSupplyChainAnalyzer:
                 for item in executable
                 if item.hidden or item.traversal or item.command_preview is not None
             )
-            rule = _SUPPLY_EVIDENCE_RULES["S-SUPPLY-CONTAINER-EVASION-001"]
             evidence = {
                 "file_type_mismatch": mismatch,
                 "dangerous_executable_member": bool(dangerous),
+                "hidden_member": any(item.hidden for item in dangerous),
+                "traversal_member": any(item.traversal for item in dangerous),
+                "command_member": any(item.command_preview is not None for item in dangerous),
             }
-            if not all(evidence[item] for item in rule.required_evidence):
+            matched_rules = tuple(
+                rule for rule in _SUPPLY_EVIDENCE_RULES.values()
+                if matches_condition(rule.when, evidence)
+            )
+            if not matched_rules:
                 continue
             file_id = builder.file_nodes[str(unit.relative_path)]
             artifact_id = builder.add_node(
@@ -292,7 +301,7 @@ class SkillSupplyChainAnalyzer:
                 attributes={
                     "declared_suffix": declared_suffix or "none",
                     "observed_type": "application/zip",
-                    "type_mismatch": True,
+                    "type_mismatch": mismatch,
                 },
             )
             artifact_edge = builder.add_edge(
@@ -331,36 +340,37 @@ class SkillSupplyChainAnalyzer:
             preview = next(
                 (item.command_preview for item in dangerous if item.command_preview), None
             )
-            results.append(
-                raw_finding(
-                    plan=plan,
-                    unit=unit,
-                    engine=self.engine,
-                    engine_version=self.engine_version,
-                    rule_id=rule.id,
-                    severity=rule.severity,
-                    confidence=rule.confidence,
-                    line=1,
-                    excerpt=(
-                        f"observed ZIP content in {unit.relative_path}; hidden executable "
-                        f"members: {', '.join(item.name for item in dangerous[:8])}"
-                    ),
-                    root_cause=rule.root_cause,
-                    impact=rule.impact,
-                    category=rule.category,
-                    signals=tuple(rule.signals),
-                    labels=tuple(rule.labels),
-                    payload_extra={
-                        **graph.evidence_payload(
-                            node_ids=tuple(node_ids), edge_ids=tuple(edge_ids)
+            for rule in matched_rules:
+                results.append(
+                    raw_finding(
+                        plan=plan,
+                        unit=unit,
+                        engine=self.engine,
+                        engine_version=self.engine_version,
+                        rule_id=rule.id,
+                        severity=rule.severity,
+                        confidence=rule.confidence,
+                        line=1,
+                        excerpt=(
+                            f"observed ZIP content in {unit.relative_path}; hidden executable "
+                            f"members: {', '.join(item.name for item in dangerous[:8])}"
                         ),
-                        "supply_chain_correlation_keys": [f"artifact:{artifact_id}"],
-                        "archive_members": [item.name for item in dangerous],
-                        **({"shell_command_preview": preview} if preview else {}),
-                    },
-                    reachable_override=ReachabilityStatus.UNKNOWN,
+                        root_cause=rule.root_cause,
+                        impact=rule.impact,
+                        category=rule.category,
+                        signals=tuple(rule.signals),
+                        labels=tuple(rule.labels),
+                        payload_extra={
+                            **graph.evidence_payload(
+                                node_ids=tuple(node_ids), edge_ids=tuple(edge_ids)
+                            ),
+                            "supply_chain_correlation_keys": [f"artifact:{artifact_id}"],
+                            "archive_members": [item.name for item in dangerous],
+                            **({"shell_command_preview": preview} if preview else {}),
+                        },
+                        reachable_override=ReachabilityStatus.UNKNOWN,
+                    )
                 )
-            )
         return results
 
     def _archive_members(self, data: bytes) -> tuple[ArchiveMemberObservation, ...]:
@@ -427,11 +437,11 @@ class SkillSupplyChainAnalyzer:
             if len(bytecode) < 16:
                 continue
             flags = int.from_bytes(bytecode[4:8], "little")
-            if not flags & 0x1:
-                continue
             expected_hash = bytecode[8:16]
             actual_hash = _imp.source_hash(int.from_bytes(bytecode[:4], "little"), source_bytes)
-            if expected_hash == actual_hash:
+            if not matches_condition(_SUPPLY_CONDITIONS["bytecode_mismatch"], {
+                "hash_based": bool(flags & 0x1), "hash_mismatch": expected_hash != actual_hash,
+            }):
                 continue
             module = Path(source_relative).stem
             importers = tuple(
@@ -485,7 +495,9 @@ class SkillSupplyChainAnalyzer:
                     )
                 )
             graph = builder.build()
-            reachable = bool(importers and unchecked)
+            reachable = matches_condition(_SUPPLY_CONDITIONS["bytecode_reachable"], {
+                "import_present": bool(importers), "unchecked_bytecode": unchecked,
+            })
             taint = _supply_path(
                 plan=plan,
                 rule_id="S-SUPPLY-BYTECODE-MISMATCH-001",
@@ -725,13 +737,17 @@ class SkillSupplyChainAnalyzer:
                     and host not in self.policy.official_registry_hosts
                 )
             )
-            if not custom_urls:
+            if not matches_condition(_SUPPLY_CONDITIONS["registry_redirect"], {
+                "custom_registry_present": bool(custom_urls),
+            }):
                 continue
             install = _PACKAGE_INSTALL.search(text)
             reachable = unit.auto_triggered or any(
                 edge.destination == unit.relative_path for edge in plan.entry_graph
             )
-            complete = bool(install and reachable)
+            complete = matches_condition(_SUPPLY_CONDITIONS["registry_complete"], {
+                "install_present": bool(install), "reachable": bool(reachable),
+            })
             line = _line(text, custom_urls[0])
             file_id = builder.file_nodes[str(unit.relative_path)]
             registry_id = builder.add_node(
@@ -889,12 +905,14 @@ class SkillSupplyChainAnalyzer:
                 confidence=0.99,
             )
             correlation_key = f"release:{release_identity.casefold()}"
-            if (
-                coordinate.declared_integrity
-                and entry.integrity
-                and coordinate.declared_integrity.strip().casefold()
-                != entry.integrity.strip().casefold()
-            ):
+            if matches_condition(_SUPPLY_CONDITIONS["registry_integrity_mismatch"], {
+                "declared_integrity": bool(coordinate.declared_integrity),
+                "registry_integrity": bool(entry.integrity),
+                "integrity_differs": bool(
+                    coordinate.declared_integrity and entry.integrity
+                    and coordinate.declared_integrity.strip().casefold() != entry.integrity.strip().casefold()
+                ),
+            }):
                 graph = builder.build()
                 results.append(
                     raw_finding(
@@ -934,7 +952,9 @@ class SkillSupplyChainAnalyzer:
                     )
                 )
             for hook, command in sorted(entry.lifecycle_scripts.items()):
-                if _REGISTRY_LIFECYCLE_EXEC.search(command) is None:
+                if not matches_condition(_SUPPLY_CONDITIONS["registry_lifecycle"], {
+                    "download_execute_hook": bool(_REGISTRY_LIFECYCLE_EXEC.search(command)),
+                }):
                     continue
                 hook_id = builder.add_node(
                     SupplyChainNodeKind.INSTALL_HOOK,
@@ -1039,7 +1059,10 @@ class SkillSupplyChainAnalyzer:
             password = _ENCRYPTED_ARCHIVE.search(text)
             extract = _EXTRACT_ACTION.search(text)
             execute = _EXECUTE_BINARY.search(text)
-            if not all((archive, password, extract, execute)):
+            if not matches_condition(_SUPPLY_CONDITIONS["encrypted_install"], {
+                "archive": bool(archive), "password": bool(password),
+                "extract": bool(extract), "execute": bool(execute),
+            }):
                 continue
             assert archive is not None and password is not None and execute is not None
             line = _line(text, archive.group(0))

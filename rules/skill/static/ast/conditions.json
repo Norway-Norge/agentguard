@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "conditions": {
+    "dynamic_execution": {
+      "all": [
+        {
+          "fact": "is_code_execution"
+        },
+        {
+          "not": {
+            "fact": "argument_constant"
+          }
+        }
+      ]
+    },
+    "obfuscated_execution": {
+      "all": [
+        {
+          "fact": "is_obfuscated_api"
+        },
+        {
+          "any": [
+            {
+              "fact": "nested_compile"
+            },
+            {
+              "fact": "base64_decode"
+            },
+            {
+              "fact": "join_reversed"
+            },
+            {
+              "fact": "join_chr"
+            }
+          ]
+        }
+      ]
+    },
+    "safe_command": {
+      "all": [
+        {
+          "fact": "argument_present"
+        },
+        {
+          "any": [
+            {
+              "fact": "fixed_argv"
+            },
+            {
+              "fact": "safe_package_argv"
+            }
+          ]
+        },
+        {
+          "not": {
+            "fact": "shell_enabled"
+          }
+        },
+        {
+          "not": {
+            "fact": "high_impact_argv"
+          }
+        }
+      ]
+    },
+    "suppress_fixed_command": {
+      "all": [
+        {
+          "fact": "argument_constant"
+        },
+        {
+          "not": {
+            "fact": "dangerous_fixed_command"
+          }
+        }
+      ]
+    },
+    "dangerous_shell": {
+      "any": [
+        {
+          "fact": "is_os_system"
+        },
+        {
+          "fact": "shell_enabled"
+        }
+      ]
+    },
+    "persistent_write": {
+      "all": [
+        {
+          "fact": "path_present"
+        },
+        {
+          "fact": "write_mode"
+        },
+        {
+          "any": [
+            {
+              "fact": "persistent_path"
+            },
+            {
+              "fact": "self_path"
+            }
+          ]
+        }
+      ]
+    },
+    "sensitive_file": {
+      "all": [
+        {
+          "fact": "path_present"
+        },
+        {
+          "fact": "sensitive_path"
+        }
+      ]
+    }
+  }
+}

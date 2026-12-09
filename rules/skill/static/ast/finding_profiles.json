@@ -51,18 +51,6 @@
         ]
       }
     },
-    "S-AST-CRED-001": {
-      "rule_id": "S-AST-CRED-001",
-      "severity": "medium",
-      "confidence": 0.84,
-      "category": "S02",
-      "root_cause": "sensitive_environment_read",
-      "impact": "Code reads a potentially sensitive environment value.",
-      "labels": [
-        "SECRET",
-        "CONTEXT"
-      ]
-    },
     "S-AST-PERSIST-001": {
       "rule_id": "S-AST-PERSIST-001",
       "severity": "high",

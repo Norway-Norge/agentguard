@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from itertools import product
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -13,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 from agentshield.agentguard.contracts.v1 import Severity, TaintLabel
 from agentshield.agentguard.security_pipeline.common.enums import TaintState, TaintStepKind
 from agentshield.agentguard.security_pipeline.rules import BUILTIN_RULE_ROOT
+from agentshield.agentguard.security_pipeline.skill.detection.conditions import AST_CALL_FACT_NAMES, matches_condition, validate_condition
 
 
 class RuleData(BaseModel):
@@ -146,7 +148,7 @@ class TaintData(RuleData):
 class AstCallRule(RuleData):
     id: str = Field(min_length=1)
     api_family: str = Field(min_length=1)
-    condition: Literal["nonconstant_first_arg", "any_call", "verify_false"]
+    when: dict
     severity: Severity
     confidence: float = Field(ge=0, le=1)
     category: str = Field(min_length=1)
@@ -163,7 +165,7 @@ class AstCallRules(RuleData):
 
 class EvidenceRule(RuleData):
     id: str = Field(min_length=1)
-    required_evidence: list[str] = Field(min_length=1)
+    when: dict
     severity: Severity
     confidence: float = Field(ge=0, le=1)
     category: str = Field(min_length=1)
@@ -176,6 +178,79 @@ class EvidenceRule(RuleData):
 class EvidenceRules(RuleData):
     schema_version: Literal[1]
     rules: list[EvidenceRule] = Field(min_length=1)
+
+
+class ConditionDocument(RuleData):
+    schema_version: Literal[1]
+    conditions: dict[str, dict] = Field(min_length=1)
+
+
+_CONDITION_FACTS: dict[str, dict[str, frozenset[str]]] = {
+    "ast": {
+        "dynamic_execution": frozenset({"is_code_execution", "argument_constant"}),
+        "obfuscated_execution": frozenset({"is_obfuscated_api", "nested_compile", "base64_decode", "join_reversed", "join_chr"}),
+        "safe_command": frozenset({"argument_present", "fixed_argv", "safe_package_argv", "shell_enabled", "high_impact_argv"}),
+        "suppress_fixed_command": frozenset({"argument_constant", "dangerous_fixed_command"}),
+        "dangerous_shell": frozenset({"is_os_system", "shell_enabled"}),
+        "persistent_write": frozenset({"path_present", "write_mode", "persistent_path", "self_path"}),
+        "sensitive_file": frozenset({"path_present", "sensitive_path"}),
+    },
+    "dependency": {
+        "bytecode_mismatch": frozenset({"hash_based", "hash_mismatch"}),
+        "bytecode_reachable": frozenset({"import_present", "unchecked_bytecode"}),
+        "registry_redirect": frozenset({"custom_registry_present"}),
+        "registry_complete": frozenset({"install_present", "reachable"}),
+        "registry_integrity_mismatch": frozenset({"declared_integrity", "registry_integrity", "integrity_differs"}),
+        "registry_lifecycle": frozenset({"download_execute_hook"}),
+        "encrypted_install": frozenset({"archive", "password", "extract", "execute"}),
+    },
+}
+
+_REQUIRED_EVIDENCE = {
+    "ast": {
+        "dynamic_execution": {"is_code_execution"},
+        "safe_command": {"argument_present"},
+        "suppress_fixed_command": {"argument_constant"},
+        "persistent_write": {"path_present", "write_mode"},
+        "sensitive_file": {"path_present", "sensitive_path"},
+    },
+    "dependency": {
+        "bytecode_mismatch": {"hash_based", "hash_mismatch"},
+        "bytecode_reachable": {"import_present", "unchecked_bytecode"},
+        "registry_redirect": {"custom_registry_present"},
+        "registry_complete": {"install_present", "reachable"},
+        "registry_integrity_mismatch": {"declared_integrity", "registry_integrity", "integrity_differs"},
+        "registry_lifecycle": {"download_execute_hook"},
+        "encrypted_install": {"archive", "password", "extract", "execute"},
+    },
+}
+
+_FALSE_EVIDENCE = {"ast": {"dynamic_execution": {"argument_constant"}, "safe_command": {"shell_enabled", "high_impact_argv"}, "suppress_fixed_command": {"dangerous_fixed_command"}}, "dependency": {}}
+
+
+def load_conditions(engine: Literal["ast", "dependency"], path: Path | None = None) -> dict[str, dict]:
+    source = path or BUILTIN_RULE_ROOT / "skill" / "static" / engine / "conditions.json"
+    document = ConditionDocument.model_validate(_read(source))
+    facts = _CONDITION_FACTS[engine]
+    if set(document.conditions) != set(facts):
+        raise ValueError(f"missing or unknown {engine} conditions")
+    for name, expression in document.conditions.items():
+        validate_condition(expression, facts[name])
+        mandatory = _REQUIRED_EVIDENCE[engine].get(name, set())
+        required_false = _FALSE_EVIDENCE[engine].get(name, set())
+        names = sorted(facts[name])
+        for values in product((False, True), repeat=len(names)):
+            observed = dict(zip(names, values, strict=True))
+            if matches_condition(expression, observed):
+                if not all(observed[key] for key in mandatory) or any(observed[key] for key in required_false):
+                    raise ValueError(f"condition {name} can match without required evidence")
+                if engine == "ast" and name == "obfuscated_execution" and not (
+                    observed["is_obfuscated_api"] and any(observed[key] for key in ("nested_compile", "base64_decode", "join_reversed", "join_chr"))
+                ):
+                    raise ValueError("obfuscated execution requires an API and a decoding signal")
+                if engine == "ast" and name == "safe_command" and not (observed["fixed_argv"] or observed["safe_package_argv"]):
+                    raise ValueError("safe command requires a bounded argument form")
+    return document.conditions
 
 
 class FindingOutcome(RuleData):
@@ -214,7 +289,6 @@ def load_finding_profiles(engine: Literal["ast_engine", "supply_chain_engine"]) 
             "S-AST-EXEC-001:obfuscated": common - {"confidence", "labels"},
             "S-AST-EXEC-001:dynamic": common,
             "S-AST-CMD-001": {"rule_id", "category", "outcomes", "impact_options", "label_options"},
-            "S-AST-CRED-001": common,
             "S-AST-PERSIST-001": common,
             "S-AST-CRED-002": common,
         }
@@ -261,13 +335,17 @@ def load_supply_evidence_rules(path: Path | None = None) -> dict[str, EvidenceRu
         _read(path or BUILTIN_RULE_ROOT / "skill/static/dependency/evidence_rules.json")
     )
     result = {rule.id: rule for rule in document.rules}
-    available = {"file_type_mismatch", "dangerous_executable_member"}
-    if len(result) != len(document.rules) or any(
-        not set(rule.required_evidence) <= available for rule in document.rules
-    ):
-        raise ValueError("duplicate supply rule or unknown evidence")
-    if "S-SUPPLY-CONTAINER-EVASION-001" not in result:
-        raise ValueError("missing container evidence rule")
+    if len(result) != len(document.rules):
+        raise ValueError("duplicate supply rule")
+    allowed = frozenset({"file_type_mismatch", "dangerous_executable_member", "hidden_member", "traversal_member", "command_member"})
+    mandatory = {"file_type_mismatch", "dangerous_executable_member"}
+    names = sorted(allowed)
+    for rule in document.rules:
+        validate_condition(rule.when, allowed)
+        for values in product((False, True), repeat=len(names)):
+            facts = dict(zip(names, values, strict=True))
+            if matches_condition(rule.when, facts) and not all(facts[name] for name in mandatory):
+                raise ValueError(f"supply rule {rule.id} can match without required evidence")
     return result
 
 
@@ -279,6 +357,8 @@ def load_ast_call_rules(path: Path | None = None) -> tuple[AstCallRule, ...]:
     apis = load_ast_apis()
     if len(ids) != len(set(ids)) or any(item.api_family not in apis for item in document.rules):
         raise ValueError("duplicate AST call rule or unknown API family")
+    for item in document.rules:
+        validate_condition(item.when, AST_CALL_FACT_NAMES)
     return tuple(document.rules)
 
 
@@ -327,6 +407,6 @@ def load_ast_apis(path: Path | None = None) -> dict[str, frozenset[str]]:
         "code_execution", "obfuscated_execution", "command_execution",
         "dynamic_import", "deserialization", "network_requests", "environment_read",
     }
-    if set(values) != required or any(not items or len(items) != len(set(items)) for items in values.values()):
+    if not required.issubset(values) or any(not items or len(items) != len(set(items)) for items in values.values()):
         raise ValueError("invalid Skill AST API families")
     return {key: frozenset(items) for key, items in values.items()}

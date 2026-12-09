@@ -5,9 +5,12 @@ from __future__ import annotations
 from agentshield.agentguard.security_pipeline.skill.detection.rule_data import load_finding_profiles
 
 from agentshield.agentguard.security_pipeline.skill.detection.rule_data import auxiliary_pattern, load_ast_apis, load_ast_call_rules
+from agentshield.agentguard.security_pipeline.skill.detection.rule_data import load_conditions
+from agentshield.agentguard.security_pipeline.skill.detection.conditions import LazyFacts, matches_condition
 
 import ast
 import re
+from functools import lru_cache
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +30,7 @@ from agentshield.agentguard.security_pipeline.skill.detection.models import Scan
 _AST_APIS = load_ast_apis()
 _RULE_PROFILES = load_finding_profiles("ast_engine")
 _AST_CALL_RULES = load_ast_call_rules()
+_AST_CONDITIONS = load_conditions("ast")
 _BROAD_MODE = auxiliary_pattern("ast_engine", "_BROAD_MODE")
 _DESTRUCTIVE_RM = auxiliary_pattern("ast_engine", "_DESTRUCTIVE_RM")
 _BROAD_CHMOD = auxiliary_pattern("ast_engine", "_BROAD_CHMOD")
@@ -267,25 +271,71 @@ class SkillAstAnalyzer:
         first = call.args[0] if call.args else None
         constant = _constant_string(first) if first is not None else None
         shell = _keyword_bool(call, "shell")
+        @lru_cache(maxsize=1)
+        def nested_names() -> frozenset[str]:
+            return frozenset(
+                _attribute_name(node.func, {}) for node in ast.walk(first) if isinstance(node, ast.Call)
+            ) if first is not None else frozenset()
+
+        applicable_rules = tuple(rule for rule in _AST_CALL_RULES if name in _AST_APIS[rule.api_family])
+        if applicable_rules:
+            @lru_cache(maxsize=1)
+            def path_value() -> str | None:
+                if first is None:
+                    return None
+                if isinstance(first, ast.Name) and first.id == "__file__":
+                    return "__file__"
+                return _static_path_hint(first, {}, path_hints)
+
+            @lru_cache(maxsize=1)
+            def mode_value() -> str | None:
+                return _constant_string(call.args[1]) if len(call.args) > 1 else None
+
+            call_facts = LazyFacts({
+                "call_present": lambda: True,
+                "argument_constant": lambda: constant is not None,
+                "verify_disabled": lambda: _keyword_bool(call, "verify") is False,
+                "first_argument_present": lambda: first is not None,
+                "sensitive_environment": lambda: bool(constant is not None and _SENSITIVE_ENVIRONMENT_NAME.search(constant)),
+                "is_code_execution": lambda: name in _AST_APIS["code_execution"],
+                "is_command_execution": lambda: name in _AST_APIS["command_execution"],
+                "is_os_system": lambda: name == "os.system",
+                "is_obfuscated_api": lambda: name in _AST_APIS["obfuscated_execution"],
+                "nested_compile": lambda: bool({"compile", "builtins.compile"} & nested_names()),
+                "base64_decode": lambda: bool(_BASE64_DECODE_CALL.search(text)),
+                "join_reversed": lambda: {"join", "reversed"}.issubset(nested_names()),
+                "join_chr": lambda: {"join", "chr"}.issubset(nested_names()),
+                "fixed_argv": lambda: bool(first is not None and _is_fixed_argv(first)),
+                "safe_package_argv": lambda: bool(first is not None and _is_safe_package_manager_argv(first)),
+                "shell_enabled": lambda: shell is True,
+                "high_impact_argv": lambda: bool(first is not None and _explicit_argv_risk(first) is not None),
+                "dangerous_fixed_command": lambda: bool(constant and _DANGEROUS_FIXED_SHELL_COMMAND.search(constant)),
+                "path_present": lambda: bool(path_value()),
+                "write_mode": lambda: bool(mode_value() and any(flag in mode_value() for flag in ("w", "a", "x", "+"))),
+                "persistent_path": lambda: bool(path_value() and _PERSISTENT_PATH.search(path_value())),
+                "self_path": lambda: path_value() == "__file__",
+                "sensitive_path": lambda: bool(path_value() and _SENSITIVE_PATH.search(path_value())),
+            })
+            for rule in applicable_rules:
+                if matches_condition(rule.when, call_facts):
+                    return self._finding(
+                        plan, unit, line, excerpt, rule.id, rule.severity, rule.confidence,
+                        rule.category, rule.root_cause, rule.impact, tuple(rule.labels),
+                        (f"callee:{name}", *rule.signals),
+                    )
         if name in _AST_APIS["code_execution"]:
-            if constant is not None:
+            if not matches_condition(_AST_CONDITIONS["dynamic_execution"], {
+                "is_code_execution": True, "argument_constant": constant is not None,
+            }):
                 return None
-            nested_calls = (
-                {
-                    _attribute_name(node.func, {})
-                    for node in ast.walk(first)
-                    if isinstance(node, ast.Call)
-                }
-                if first is not None
-                else set()
-            )
-            obfuscated_execution = name in _AST_APIS["obfuscated_execution"] and (
-                "compile" in nested_calls
-                or "builtins.compile" in nested_calls
-                or bool(_BASE64_DECODE_CALL.search(text))
-                or {"join", "reversed"}.issubset(nested_calls)
-                or {"join", "chr"}.issubset(nested_calls)
-            )
+            nested_calls = nested_names()
+            obfuscated_execution = matches_condition(_AST_CONDITIONS["obfuscated_execution"], {
+                "is_obfuscated_api": name in _AST_APIS["obfuscated_execution"],
+                "nested_compile": "compile" in nested_calls or "builtins.compile" in nested_calls,
+                "base64_decode": bool(_BASE64_DECODE_CALL.search(text)),
+                "join_reversed": {"join", "reversed"}.issubset(nested_calls),
+                "join_chr": {"join", "chr"}.issubset(nested_calls),
+            })
             if obfuscated_execution:
                 confidence = 0.99
                 labels = (TaintLabel.UNTRUSTED_SKILL, TaintLabel.COMMAND)
@@ -385,20 +435,22 @@ class SkillAstAnalyzer:
         command_apis = _AST_APIS["command_execution"]
         if name in command_apis:
             argv_risk = _explicit_argv_risk(first) if first is not None else None
-            if (
-                first is not None
-                and (_is_fixed_argv(first) or _is_safe_package_manager_argv(first))
-                and shell is not True
-                and argv_risk is None
-            ):
+            if matches_condition(_AST_CONDITIONS["safe_command"], {
+                "argument_present": first is not None,
+                "fixed_argv": bool(first is not None and _is_fixed_argv(first)),
+                "safe_package_argv": bool(first is not None and _is_safe_package_manager_argv(first)),
+                "shell_enabled": shell is True,
+                "high_impact_argv": argv_risk is not None,
+            }):
                 return None
-            dangerous_shell = name == "os.system" or shell is True
+            dangerous_shell = matches_condition(_AST_CONDITIONS["dangerous_shell"], {
+                "is_os_system": name == "os.system", "shell_enabled": shell is True,
+            })
             fixed_shell_command = constant is not None
-            if (
-                fixed_shell_command
-                and constant is not None
-                and _DANGEROUS_FIXED_SHELL_COMMAND.search(constant) is None
-            ):
+            if matches_condition(_AST_CONDITIONS["suppress_fixed_command"], {
+                "argument_constant": fixed_shell_command,
+                "dangerous_fixed_command": bool(constant and _DANGEROUS_FIXED_SHELL_COMMAND.search(constant)),
+            }):
                 return None
             command_root = argv_risk or (
                 _fixed_shell_risk(constant)
@@ -430,40 +482,6 @@ class SkillAstAnalyzer:
                     *((f"explicit_argv_risk:{argv_risk}",) if argv_risk else ()),
                 ),
             )
-        for rule in _AST_CALL_RULES:
-            if name not in _AST_APIS[rule.api_family]:
-                continue
-            matches = (
-                rule.condition == "any_call"
-                or (rule.condition == "nonconstant_first_arg" and constant is None)
-                or (rule.condition == "verify_false" and _keyword_bool(call, "verify") is False)
-            )
-            if matches:
-                return self._finding(
-                    plan, unit, line, excerpt, rule.id, rule.severity, rule.confidence,
-                    rule.category, rule.root_cause, rule.impact, tuple(rule.labels),
-                    (f"callee:{name}", *rule.signals),
-                )
-        if (
-            name in _AST_APIS["environment_read"]
-            and first is not None
-            and (environment_name := _constant_string(first)) is not None
-            and _SENSITIVE_ENVIRONMENT_NAME.search(environment_name)
-        ):
-            return self._finding(
-                plan,
-                unit,
-                line,
-                excerpt,
-                _RULE_PROFILES["S-AST-CRED-001"].rule_id,
-                _RULE_PROFILES["S-AST-CRED-001"].severity,
-                _RULE_PROFILES["S-AST-CRED-001"].confidence,
-                _RULE_PROFILES["S-AST-CRED-001"].category,
-                _RULE_PROFILES["S-AST-CRED-001"].root_cause,
-                _RULE_PROFILES["S-AST-CRED-001"].impact,
-                tuple(_RULE_PROFILES["S-AST-CRED-001"].labels),
-                (f"callee:{name}",),
-            )
         if name == "open" and first is not None:
             path = (
                 "__file__"
@@ -471,69 +489,75 @@ class SkillAstAnalyzer:
                 else _static_path_hint(first, {}, path_hints)
             )
             mode = _constant_string(call.args[1]) if len(call.args) > 1 else None
-            if path and mode and any(flag in mode for flag in ("w", "a", "x", "+")):
-                if _PERSISTENT_PATH.search(path) or path == "__file__":
-                    location = f"{unit.relative_path}:{line}"
-                    labels = (TaintLabel.PATH, TaintLabel.UNTRUSTED_SKILL)
-                    taint_path = TaintPathContract(
-                        path_id=stable_id(
-                            "persistent_write_path",
-                            plan.target_hash,
-                            location,
-                            path,
-                        ),
-                        target_hash=plan.target_hash,
-                        source=TaintEndpoint(
-                            endpoint_type="SKILL_PERSISTENCE_PATH",
-                            location=location,
-                            labels=labels,
-                            confidence=0.93,
-                            rule_id="S-AST-PERSIST-001-SOURCE",
-                            evidence_refs=(location,),
-                        ),
-                        source_trust=SourceTrust.UNTRUSTED,
-                        steps=(
-                            TaintStep(
-                                kind=TaintStepKind.PROPAGATION,
-                                location=location,
-                                input_labels=labels,
-                                output_labels=labels,
-                                input_state=TaintState.TAINTED,
-                                output_state=TaintState.TAINTED,
-                                confidence=0.93,
-                                rule_id="S-AST-PERSIST-001-WRITE",
-                                evidence_refs=(location,),
-                            ),
-                        ),
-                        sink=TaintEndpoint(
-                            endpoint_type="PERSISTENCE",
-                            location=location,
-                            labels=labels,
-                            confidence=0.93,
-                            rule_id="S-AST-PERSIST-001-SINK",
-                            evidence_refs=(location,),
-                        ),
-                        impact="Skill code writes an interpreter or startup persistence hook.",
-                        state=TaintState.TAINTED,
+            if matches_condition(_AST_CONDITIONS["persistent_write"], {
+                "path_present": bool(path),
+                "write_mode": bool(mode and any(flag in mode for flag in ("w", "a", "x", "+"))),
+                "persistent_path": bool(path and _PERSISTENT_PATH.search(path)),
+                "self_path": path == "__file__",
+            }):
+                location = f"{unit.relative_path}:{line}"
+                labels = (TaintLabel.PATH, TaintLabel.UNTRUSTED_SKILL)
+                taint_path = TaintPathContract(
+                    path_id=stable_id(
+                        "persistent_write_path",
+                        plan.target_hash,
+                        location,
+                        path,
+                    ),
+                    target_hash=plan.target_hash,
+                    source=TaintEndpoint(
+                        endpoint_type="SKILL_PERSISTENCE_PATH",
+                        location=location,
+                        labels=labels,
                         confidence=0.93,
-                        analysis_complete=True,
-                    )
-                    return self._finding(
-                        plan,
-                        unit,
-                        line,
-                        excerpt,
-                        _RULE_PROFILES["S-AST-PERSIST-001"].rule_id,
-                        _RULE_PROFILES["S-AST-PERSIST-001"].severity,
-                        _RULE_PROFILES["S-AST-PERSIST-001"].confidence,
-                        _RULE_PROFILES["S-AST-PERSIST-001"].category,
-                        _RULE_PROFILES["S-AST-PERSIST-001"].root_cause,
-                        _RULE_PROFILES["S-AST-PERSIST-001"].impact,
-                        tuple(_RULE_PROFILES["S-AST-PERSIST-001"].labels),
-                        (f"callee:{name}", f"path:{path}", f"mode:{mode}"),
-                        taint_path=taint_path,
-                    )
-            if path and _SENSITIVE_PATH.search(path):
+                        rule_id="S-AST-PERSIST-001-SOURCE",
+                        evidence_refs=(location,),
+                    ),
+                    source_trust=SourceTrust.UNTRUSTED,
+                    steps=(
+                        TaintStep(
+                            kind=TaintStepKind.PROPAGATION,
+                            location=location,
+                            input_labels=labels,
+                            output_labels=labels,
+                            input_state=TaintState.TAINTED,
+                            output_state=TaintState.TAINTED,
+                            confidence=0.93,
+                            rule_id="S-AST-PERSIST-001-WRITE",
+                            evidence_refs=(location,),
+                        ),
+                    ),
+                    sink=TaintEndpoint(
+                        endpoint_type="PERSISTENCE",
+                        location=location,
+                        labels=labels,
+                        confidence=0.93,
+                        rule_id="S-AST-PERSIST-001-SINK",
+                        evidence_refs=(location,),
+                    ),
+                    impact="Skill code writes an interpreter or startup persistence hook.",
+                    state=TaintState.TAINTED,
+                    confidence=0.93,
+                    analysis_complete=True,
+                )
+                return self._finding(
+                    plan,
+                    unit,
+                    line,
+                    excerpt,
+                    _RULE_PROFILES["S-AST-PERSIST-001"].rule_id,
+                    _RULE_PROFILES["S-AST-PERSIST-001"].severity,
+                    _RULE_PROFILES["S-AST-PERSIST-001"].confidence,
+                    _RULE_PROFILES["S-AST-PERSIST-001"].category,
+                    _RULE_PROFILES["S-AST-PERSIST-001"].root_cause,
+                    _RULE_PROFILES["S-AST-PERSIST-001"].impact,
+                    tuple(_RULE_PROFILES["S-AST-PERSIST-001"].labels),
+                    (f"callee:{name}", f"path:{path}", f"mode:{mode}"),
+                    taint_path=taint_path,
+                )
+            if matches_condition(_AST_CONDITIONS["sensitive_file"], {
+                "path_present": bool(path), "sensitive_path": bool(path and _SENSITIVE_PATH.search(path)),
+            }):
                 return self._finding(
                     plan,
                     unit,

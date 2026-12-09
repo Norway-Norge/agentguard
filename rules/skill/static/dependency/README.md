@@ -11,14 +11,17 @@ policy, supply-chain evidence combinations, and finding profiles.
 | --- | --- |
 | `registry-policy.json` | Registry lookup policy: which registries, which statuses are acceptable, how to treat unknown packages |
 | `verified.yaml` | Verified dependency records (exact version, hash, and the confirmation that justified trusting them) |
-| `evidence_rules.json` | `S-SUPPLY-*` rules with `required_evidence` conjunctions, severity, confidence, category, and labels |
+| `evidence_rules.json` | Archive evidence rules with `when` conditions, severity, confidence, category, and labels |
+| `conditions.json` | Fact conditions for bytecode, registry, and encrypted-install analysis |
 | `finding_profiles.json` | Category, impact, and labels for each dependency finding shape |
 
 ## Notes
 
-- A suspicious dependency is never a finding on its own: `required_evidence` lists the
-  independent signals that must all be present (for example a file-type mismatch *and* a
-  dangerous executable member).
+- Archive rules can combine `fact`, `all`, `any`, and `not`. Multiple rules may be added;
+  each must prove both a file-type mismatch and a dangerous executable member to support
+  the current evidence output.
+- Other supply-chain stages use named conditions in `conditions.json`. Conditions can only
+  reference facts provided by that stage, and required evidence is checked on load.
 - `verified.yaml` is an allowlist with proof; an entry without a hash or confirmation is
   rejected.
 - Lookup failure is recorded as "unknown", never as "safe".

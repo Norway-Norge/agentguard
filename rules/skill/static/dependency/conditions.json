@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "conditions": {
+    "bytecode_mismatch": {"all": [{"fact": "hash_based"}, {"fact": "hash_mismatch"}]},
+    "bytecode_reachable": {"all": [{"fact": "import_present"}, {"fact": "unchecked_bytecode"}]},
+    "registry_redirect": {"fact": "custom_registry_present"},
+    "registry_complete": {"all": [{"fact": "install_present"}, {"fact": "reachable"}]},
+    "registry_integrity_mismatch": {"all": [{"fact": "declared_integrity"}, {"fact": "registry_integrity"}, {"fact": "integrity_differs"}]},
+    "registry_lifecycle": {"fact": "download_execute_hook"},
+    "encrypted_install": {"all": [{"fact": "archive"}, {"fact": "password"}, {"fact": "extract"}, {"fact": "execute"}]}
+  }
+}

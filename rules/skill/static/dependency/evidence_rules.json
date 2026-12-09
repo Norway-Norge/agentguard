@@ -3,7 +3,7 @@
   "rules": [
     {
       "id": "S-SUPPLY-CONTAINER-EVASION-001",
-      "required_evidence": ["file_type_mismatch", "dangerous_executable_member"],
+      "when": {"all": [{"fact": "file_type_mismatch"}, {"fact": "dangerous_executable_member"}]},
       "severity": "high",
       "confidence": 0.97,
       "category": "S06",
