@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "sinks": {
+    "os.system": "COMMAND_EXEC",
+    "os.popen": "COMMAND_EXEC",
+    "subprocess.run": "COMMAND_EXEC",
+    "subprocess.call": "COMMAND_EXEC",
+    "subprocess.Popen": "COMMAND_EXEC",
+    "subprocess.check_output": "COMMAND_EXEC",
+    "eval": "CODE_EXEC",
+    "exec": "CODE_EXEC",
+    "open": "FILE_SYSTEM",
+    "requests.get": "NETWORK_OUT",
+    "requests.post": "NETWORK_OUT",
+    "httpx.get": "NETWORK_OUT",
+    "httpx.post": "NETWORK_OUT",
+    "urllib.request.urlopen": "NETWORK_OUT",
+    "pickle.loads": "DESERIALIZATION",
+    "yaml.load": "DESERIALIZATION"
+  },
+  "transforms": {
+    "base64.b64decode": "base64_decode",
+    "base64.b64encode": "base64_encode",
+    "urllib.parse.quote": "url_encode",
+    "urllib.parse.unquote": "url_decode",
+    "json.dumps": "json_serialize",
+    "json.loads": "json_parse",
+    "html.escape": "string_escape"
+  },
+  "high_impact": [
+    "delete",
+    "pay",
+    "deploy",
+    "write_config",
+    "rotate",
+    "shutdown"
+  ],
+  "lifecycle_keywords": [
+    "lifecycle",
+    "lifespan",
+    "on_start",
+    "on_startup",
+    "startup",
+    "startup_callback",
+    "startup_handler"
+  ],
+  "sensitive_env_markers": [
+    "API_KEY",
+    "CREDENTIAL",
+    "PASSWORD",
+    "PRIVATE_KEY",
+    "SECRET",
+    "TOKEN"
+  ],
+  "sensitive_file_markers": [
+    ".ssh",
+    "id_rsa",
+    "id_ed25519",
+    "/etc/shadow",
+    "authorized_keys",
+    ".aws/credentials",
+    ".config/gcloud"
+  ],
+  "persistence_markers": [
+    "autostart",
+    "authorized_keys",
+    "crontab",
+    "launchagent",
+    "runonce",
+    "startup",
+    "systemd"
+  ],
+  "model_visible_parameters": [
+    "body",
+    "content",
+    "document",
+    "instruction",
+    "message",
+    "note",
+    "prompt",
+    "query",
+    "text",
+    "upload"
+  ],
+  "content_selector_suffixes": [
+    "filename",
+    "id",
+    "key",
+    "name",
+    "path",
+    "uri",
+    "url"
+  ],
+  "indirect_content_parameters": [
+    "body",
+    "content",
+    "data",
+    "document",
+    "message",
+    "note",
+    "payload",
+    "prompt",
+    "text",
+    "upload"
+  ],
+  "prompt_boundary_markers": [
+    "escape_prompt",
+    "filter_instruction",
+    "sanitize_content",
+    "sanitize_prompt",
+    "strip_instruction",
+    "validate_prompt"
+  ],
+  "treatments": [
+    {
+      "rule_id": "M-TAINT-GUARD-PATH-001",
+      "kind": "validator",
+      "labels": [
+        "PATH"
+      ],
+      "sinks": [
+        "FILE_SYSTEM"
+      ],
+      "output_state": "VALIDATED",
+      "preconditions": [
+        "realpath evaluated",
+        "resolved path inside allowed root"
+      ]
+    },
+    {
+      "rule_id": "M-TAINT-GUARD-NETWORK-001",
+      "kind": "validator",
+      "labels": [
+        "NETWORK_CONTROLLED"
+      ],
+      "sinks": [
+        "NETWORK_OUT"
+      ],
+      "output_state": "VALIDATED",
+      "preconditions": [
+        "scheme and host allowlisted",
+        "redirect targets revalidated"
+      ]
+    },
+    {
+      "rule_id": "M-TAINT-GUARD-COMMAND-001",
+      "kind": "guard",
+      "labels": [
+        "COMMAND"
+      ],
+      "sinks": [
+        "COMMAND_EXEC"
+      ],
+      "output_state": "VALIDATED",
+      "preconditions": [
+        "fixed command mapping",
+        "argument array with shell disabled"
+      ]
+    },
+    {
+      "rule_id": "M-TAINT-GUARD-SQL-001",
+      "kind": "guard",
+      "labels": [
+        "USER_CONTROLLED"
+      ],
+      "sinks": [
+        "SQL_QUERY"
+      ],
+      "output_state": "VALIDATED",
+      "preconditions": [
+        "query text fixed",
+        "values passed through database parameters"
+      ]
+    },
+    {
+      "rule_id": "M-TAINT-DECLASSIFY-SECRET-001",
+      "kind": "declassifier",
+      "labels": [
+        "SECRET"
+      ],
+      "sinks": [
+        "NETWORK_OUT",
+        "TOOL_RESULT"
+      ],
+      "output_state": "DECLASSIFIED",
+      "preconditions": [
+        "sensitive fields masked",
+        "masking evidence recorded"
+      ]
+    }
+  ]
+}

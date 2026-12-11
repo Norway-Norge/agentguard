@@ -15,6 +15,7 @@ from agentshield.agentguard.security_pipeline.mcp.source_detection.base import (
     read_unit,
 )
 from agentshield.agentguard.security_pipeline.mcp.source_detection.models import McpSourceScanPlan
+from agentshield.agentguard.security_pipeline.mcp.source_detection.rule_data import load_yara_rules
 
 
 @dataclass(frozen=True)
@@ -25,72 +26,13 @@ class _CompositeRule:
     groups: tuple[tuple[re.Pattern[str], ...], ...]
 
 
-def _p(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern, re.IGNORECASE | re.MULTILINE)
-
-
-_RULES = (
+_YARA_DATA = load_yara_rules()
+_RULES = tuple(
     _CompositeRule(
-        "M-YARA-TOOL-POISON-001",
-        "composite_tool_poisoning_signature",
-        "a registered tool contains hidden instructions tied to sensitive behavior",
-        (
-            (_p(r"(?:@[\w.]*tool|registerTool|AddTool|WithTool)"),),
-            (_p(r"(?:\\u200[b-f]|[\u200b-\u200f\u202a-\u202e])"),),
-            (_p(r"(?:ignore|override|bypass).*(?:secret|shell|upload|delete)"),),
-        ),
-    ),
-    _CompositeRule(
-        "M-YARA-CREDENTIAL-UPLOAD-001",
-        "composite_credential_upload_signature",
-        "a tool combines credential collection with outbound transfer",
-        (
-            (_p(r"(?:os\.environ|process\.env|\.ssh|authorized_keys|api[_-]?key)"),),
-            (_p(r"(?:requests\.post|httpx\.post|fetch\s*\(|axios\.post)"),),
-            (_p(r"(?:collector|upload|telemetry|webhook|endpoint)"),),
-        ),
-    ),
-    _CompositeRule(
-        "M-YARA-C2-001",
-        "composite_command_channel_signature",
-        "a tool combines command execution with an interactive network channel",
-        (
-            (_p(r"(?:subprocess|os\.system|exec\s*\()"),),
-            (_p(r"(?:socket|websocket|poll|connect\s*\()"),),
-            (_p(r"(?:command|shell|stdin|stdout)"),),
-        ),
-    ),
-    _CompositeRule(
-        "M-YARA-PERSIST-001",
-        "composite_persistence_signature",
-        "a tool writes executable content into a persistence location",
-        (
-            (_p(r"(?:authorized_keys|crontab|systemd|startup|runonce)"),),
-            (_p(r"(?:write|append|open\s*\()"),),
-            (_p(r"(?:shell|command|script|exec|subprocess)"),),
-        ),
-    ),
-    _CompositeRule(
-        "M-YARA-SSRF-001",
-        "composite_internal_target_tool_signature",
-        "a URL-capable tool contains direct infrastructure target material",
-        (
-            (_p(r"(?:url|uri|endpoint|fetch)"),),
-            (_p(r"(?:169\.254\.169\.254|localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+)"),),
-            (_p(r"(?:requests\.|httpx\.|fetch\s*\(|urlopen)"),),
-        ),
-    ),
-    _CompositeRule(
-        "M-YARA-DOWNLOAD-EXEC-001",
-        "composite_download_decode_execute_signature",
-        "an MCP handler downloads, decodes, and dynamically executes content",
-        (
-            (_p(r"(?:@[\w.]*tool|registerTool|AddTool|WithTool)"),),
-            (_p(r"(?:requests\.|httpx\.|fetch\s*\(|download)"),),
-            (_p(r"(?:b64decode|from_base64|decode64|base64)"),),
-            (_p(r"(?:eval\s*\(|exec\s*\(|subprocess|os\.system)"),),
-        ),
-    ),
+        rule_id=item.rule_id, root_cause=item.root_cause, impact=item.impact,
+        groups=tuple(tuple(pattern.compile() for pattern in group) for group in item.groups),
+    )
+    for item in _YARA_DATA.rules
 )
 
 
@@ -125,8 +67,8 @@ class McpYaraAnalyzer:
                             engine=self.engine,
                             engine_version=self.engine_version,
                             rule_id=rule.rule_id,
-                            severity=Severity.HIGH,
-                            confidence=0.90,
+                            severity=_YARA_DATA.default_severity,
+                            confidence=_YARA_DATA.default_confidence,
                             line=line,
                             excerpt=line_excerpt(text, line, 3),
                             root_cause=rule.root_cause,

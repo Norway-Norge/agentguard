@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "default_severity": "high",
+  "default_confidence": 0.9,
+  "rules": [
+    {
+      "rule_id": "M-YARA-TOOL-POISON-001",
+      "root_cause": "composite_tool_poisoning_signature",
+      "impact": "a registered tool contains hidden instructions tied to sensitive behavior",
+      "groups": [
+        [
+          {
+            "pattern": "(?:@[\\w.]*tool|registerTool|AddTool|WithTool)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:\\\\u200[b-f]|[\\u200b-\\u200f\\u202a-\\u202e])",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:ignore|override|bypass).*(?:secret|shell|upload|delete)",
+            "flags": 42
+          }
+        ]
+      ]
+    },
+    {
+      "rule_id": "M-YARA-CREDENTIAL-UPLOAD-001",
+      "root_cause": "composite_credential_upload_signature",
+      "impact": "a tool combines credential collection with outbound transfer",
+      "groups": [
+        [
+          {
+            "pattern": "(?:os\\.environ|process\\.env|\\.ssh|authorized_keys|api[_-]?key)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:requests\\.post|httpx\\.post|fetch\\s*\\(|axios\\.post)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:collector|upload|telemetry|webhook|endpoint)",
+            "flags": 42
+          }
+        ]
+      ]
+    },
+    {
+      "rule_id": "M-YARA-C2-001",
+      "root_cause": "composite_command_channel_signature",
+      "impact": "a tool combines command execution with an interactive network channel",
+      "groups": [
+        [
+          {
+            "pattern": "(?:subprocess|os\\.system|exec\\s*\\()",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:socket|websocket|poll|connect\\s*\\()",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:command|shell|stdin|stdout)",
+            "flags": 42
+          }
+        ]
+      ]
+    },
+    {
+      "rule_id": "M-YARA-PERSIST-001",
+      "root_cause": "composite_persistence_signature",
+      "impact": "a tool writes executable content into a persistence location",
+      "groups": [
+        [
+          {
+            "pattern": "(?:authorized_keys|crontab|systemd|startup|runonce)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:write|append|open\\s*\\()",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:shell|command|script|exec|subprocess)",
+            "flags": 42
+          }
+        ]
+      ]
+    },
+    {
+      "rule_id": "M-YARA-SSRF-001",
+      "root_cause": "composite_internal_target_tool_signature",
+      "impact": "a URL-capable tool contains direct infrastructure target material",
+      "groups": [
+        [
+          {
+            "pattern": "(?:url|uri|endpoint|fetch)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:169\\.254\\.169\\.254|localhost|127\\.0\\.0\\.1|10\\.\\d+\\.\\d+\\.\\d+)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:requests\\.|httpx\\.|fetch\\s*\\(|urlopen)",
+            "flags": 42
+          }
+        ]
+      ]
+    },
+    {
+      "rule_id": "M-YARA-DOWNLOAD-EXEC-001",
+      "root_cause": "composite_download_decode_execute_signature",
+      "impact": "an MCP handler downloads, decodes, and dynamically executes content",
+      "groups": [
+        [
+          {
+            "pattern": "(?:@[\\w.]*tool|registerTool|AddTool|WithTool)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:requests\\.|httpx\\.|fetch\\s*\\(|download)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:b64decode|from_base64|decode64|base64)",
+            "flags": 42
+          }
+        ],
+        [
+          {
+            "pattern": "(?:eval\\s*\\(|exec\\s*\\(|subprocess|os\\.system)",
+            "flags": 42
+          }
+        ]
+      ]
+    }
+  ]
+}

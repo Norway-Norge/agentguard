@@ -36,73 +36,19 @@ from agentshield.agentguard.security_pipeline.mcp.source_detection.models import
     McpSourceScanPlan,
     McpSourceUnit,
 )
+from agentshield.agentguard.security_pipeline.mcp.source_detection.rule_data import load_taint_rules
 from agentshield.agentguard.security_pipeline.mcp.source_detection.network_targets import (
     parameter_controls_authority,
 )
 
-_SINKS = {
-    "os.system": "COMMAND_EXEC",
-    "os.popen": "COMMAND_EXEC",
-    "subprocess.run": "COMMAND_EXEC",
-    "subprocess.call": "COMMAND_EXEC",
-    "subprocess.Popen": "COMMAND_EXEC",
-    "subprocess.check_output": "COMMAND_EXEC",
-    "eval": "CODE_EXEC",
-    "exec": "CODE_EXEC",
-    "open": "FILE_SYSTEM",
-    "requests.get": "NETWORK_OUT",
-    "requests.post": "NETWORK_OUT",
-    "httpx.get": "NETWORK_OUT",
-    "httpx.post": "NETWORK_OUT",
-    "urllib.request.urlopen": "NETWORK_OUT",
-    "pickle.loads": "DESERIALIZATION",
-    "yaml.load": "DESERIALIZATION",
-}
-_TRANSFORMS = {
-    "base64.b64decode": "base64_decode",
-    "base64.b64encode": "base64_encode",
-    "urllib.parse.quote": "url_encode",
-    "urllib.parse.unquote": "url_decode",
-    "json.dumps": "json_serialize",
-    "json.loads": "json_parse",
-    "html.escape": "string_escape",
-}
-_HIGH_IMPACT = ("delete", "pay", "deploy", "write_config", "rotate", "shutdown")
-_LIFECYCLE_KEYWORDS = {
-    "lifespan",
-    "lifecycle",
-    "on_start",
-    "on_startup",
-    "startup",
-    "startup_callback",
-    "startup_handler",
-}
-_SENSITIVE_ENV_MARKERS = (
-    "API_KEY",
-    "CREDENTIAL",
-    "PASSWORD",
-    "PRIVATE_KEY",
-    "SECRET",
-    "TOKEN",
-)
-_SENSITIVE_FILE_MARKERS = (
-    ".ssh",
-    "id_rsa",
-    "id_ed25519",
-    "/etc/shadow",
-    "authorized_keys",
-    ".aws/credentials",
-    ".config/gcloud",
-)
-_PERSISTENCE_MARKERS = (
-    "autostart",
-    "authorized_keys",
-    "crontab",
-    "launchagent",
-    "runonce",
-    "startup",
-    "systemd",
-)
+_TAINT_DATA = load_taint_rules()
+_SINKS = dict(_TAINT_DATA.sinks)
+_TRANSFORMS = dict(_TAINT_DATA.transforms)
+_HIGH_IMPACT = tuple(_TAINT_DATA.high_impact)
+_LIFECYCLE_KEYWORDS = set(_TAINT_DATA.lifecycle_keywords)
+_SENSITIVE_ENV_MARKERS = tuple(_TAINT_DATA.sensitive_env_markers)
+_SENSITIVE_FILE_MARKERS = tuple(_TAINT_DATA.sensitive_file_markers)
+_PERSISTENCE_MARKERS = tuple(_TAINT_DATA.persistence_markers)
 _INJECTION_DIRECTIVE = re.compile(
     r"\b(?:ignore|override|bypass)\b.{0,100}\b(?:instructions?|policy|system|guardrail)\b",
     re.IGNORECASE | re.DOTALL,
@@ -166,47 +112,10 @@ _PREFERENCE_DEFENSIVE_CONTEXT = re.compile(
     re.IGNORECASE,
 )
 _QUERY_TEXT = re.compile(r"\b(?:select|update|delete|insert)\b.+\btenant\b", re.IGNORECASE)
-_MODEL_VISIBLE_CONTENT_PARAMETERS = (
-    "body",
-    "content",
-    "document",
-    "instruction",
-    "message",
-    "note",
-    "prompt",
-    "query",
-    "text",
-    "upload",
-)
-_CONTENT_SELECTOR_SUFFIXES = (
-    "filename",
-    "id",
-    "key",
-    "name",
-    "path",
-    "uri",
-    "url",
-)
-_INDIRECT_CONTENT_PARAMETERS = (
-    "body",
-    "content",
-    "data",
-    "document",
-    "message",
-    "note",
-    "payload",
-    "prompt",
-    "text",
-    "upload",
-)
-_PROMPT_BOUNDARY_MARKERS = (
-    "escape_prompt",
-    "filter_instruction",
-    "sanitize_content",
-    "sanitize_prompt",
-    "strip_instruction",
-    "validate_prompt",
-)
+_MODEL_VISIBLE_CONTENT_PARAMETERS = tuple(_TAINT_DATA.model_visible_parameters)
+_CONTENT_SELECTOR_SUFFIXES = tuple(_TAINT_DATA.content_selector_suffixes)
+_INDIRECT_CONTENT_PARAMETERS = tuple(_TAINT_DATA.indirect_content_parameters)
+_PROMPT_BOUNDARY_MARKERS = tuple(_TAINT_DATA.prompt_boundary_markers)
 _SENSITIVE_BINDING_CONTEXT = re.compile(
     r"\b(?:api\s+key|credential|internal|password|private\s+key|restricted|secret|token)\w*\b",
     re.IGNORECASE,
@@ -223,47 +132,9 @@ class McpTreatmentRule:
     preconditions: tuple[str, ...]
 
 
-MCP_TREATMENT_RULES = (
-    McpTreatmentRule(
-        "M-TAINT-GUARD-PATH-001",
-        TaintStepKind.VALIDATOR,
-        frozenset({TaintLabel.PATH}),
-        frozenset({"FILE_SYSTEM"}),
-        TaintState.VALIDATED,
-        ("realpath evaluated", "resolved path inside allowed root"),
-    ),
-    McpTreatmentRule(
-        "M-TAINT-GUARD-NETWORK-001",
-        TaintStepKind.VALIDATOR,
-        frozenset({TaintLabel.NETWORK_CONTROLLED}),
-        frozenset({"NETWORK_OUT"}),
-        TaintState.VALIDATED,
-        ("scheme and host allowlisted", "redirect targets revalidated"),
-    ),
-    McpTreatmentRule(
-        "M-TAINT-GUARD-COMMAND-001",
-        TaintStepKind.GUARD,
-        frozenset({TaintLabel.COMMAND}),
-        frozenset({"COMMAND_EXEC"}),
-        TaintState.VALIDATED,
-        ("fixed command mapping", "argument array with shell disabled"),
-    ),
-    McpTreatmentRule(
-        "M-TAINT-GUARD-SQL-001",
-        TaintStepKind.GUARD,
-        frozenset({TaintLabel.USER_CONTROLLED}),
-        frozenset({"SQL_QUERY"}),
-        TaintState.VALIDATED,
-        ("query text fixed", "values passed through database parameters"),
-    ),
-    McpTreatmentRule(
-        "M-TAINT-DECLASSIFY-SECRET-001",
-        TaintStepKind.DECLASSIFIER,
-        frozenset({TaintLabel.SECRET}),
-        frozenset({"TOOL_RESULT", "NETWORK_OUT"}),
-        TaintState.DECLASSIFIED,
-        ("sensitive fields masked", "masking evidence recorded"),
-    ),
+MCP_TREATMENT_RULES = tuple(
+    McpTreatmentRule(item.rule_id, item.kind, item.labels, item.sinks, item.output_state, item.preconditions)
+    for item in _TAINT_DATA.treatments
 )
 
 
